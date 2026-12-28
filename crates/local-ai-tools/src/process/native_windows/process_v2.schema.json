@@ -1,0 +1,162 @@
+{
+  "type": "object",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "const": "run"
+        },
+        "shell": {
+          "enum": [
+            "powershell",
+            "cmd"
+          ],
+          "type": "string"
+        },
+        "command": {
+          "description": "Native shell script text, not quoted JSON. Multiline/long scripts are staged automatically. Choose PowerShell or CMD explicitly.",
+          "maxLength": 1048576,
+          "minLength": 1,
+          "type": "string"
+        },
+        "working_directory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "default": ".",
+          "description": "Optional selected-project-relative directory, e.g. Assets/Audio. Defaults to .; no absolute paths or traversal. Commands retain normal host permissions."
+        },
+        "wait": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "default": 60000
+        }
+      },
+      "required": [
+        "action",
+        "shell",
+        "command"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "const": "run"
+        },
+        "shell": {
+          "enum": [
+            "powershell",
+            "cmd"
+          ],
+          "type": "string"
+        },
+        "command": {
+          "description": "Native shell script text, not quoted JSON. Multiline/long scripts are staged automatically. Choose PowerShell or CMD explicitly.",
+          "maxLength": 1048576,
+          "minLength": 1,
+          "type": "string"
+        },
+        "working_directory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "default": ".",
+          "description": "Optional selected-project-relative directory, e.g. Assets/Audio. Defaults to .; no absolute paths or traversal. Commands retain normal host permissions."
+        },
+        "wait": {
+          "const": "background"
+        },
+        "job_timeout_ms": {
+          "default": 1800000,
+          "maximum": 86400000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "name": {
+          "description": "Optional unique name for a new worker. Finished workers retain names; use an existing name with use, or choose a new one.",
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+          "type": "string"
+        },
+        "wait_ms": {
+          "default": 1000,
+          "description": "Initial observation wait for a background run. Returns early for new output or exit. Not job lifetime.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "action",
+        "shell",
+        "command",
+        "wait"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "const": "status"
+        },
+        "job_id": {
+          "type": "string"
+        },
+        "wait_ms": {
+          "default": 1000,
+          "description": "Observation wait for action=status with optional job_id. Returns early for new output or exit. Not job lifetime.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "action"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "const": "status"
+        },
+        "list": {
+          "const": true
+        }
+      },
+      "required": [
+        "action",
+        "list"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "const": "cancel"
+        },
+        "job_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "action",
+        "job_ids"
+      ]
+    }
+  ],
+  "properties": {}
+}

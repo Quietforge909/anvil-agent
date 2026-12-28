@@ -1,0 +1,10 @@
+.ai-browser-toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding-bottom:12px; }
+.ai-browser-toolbar select { min-width:0; max-width:100%; flex:1 1 150px; font-size:12px; }
+.ai-browser-refresh-glyph { width:16px; height:16px; fill:currentColor; shape-rendering:crispEdges; }
+.ai-browser-page { border:1px solid var(--line,#2c3844); border-radius:8px; background:var(--panel,#101720); padding:12px; }
+.ai-browser-page h3 { margin:0 0 6px; font-size:14px; overflow-wrap:anywhere; }
+.ai-browser-location { color:var(--accent,#ffad55); font-size:12px; overflow-wrap:anywhere; margin:4px 0; }
+.ai-browser-meta { font-size:11px; color:var(--muted,#9badbb); margin:6px 0; }
+.ai-browser-frame { display:block; width:100%; height:auto; max-height:65vh; object-fit:contain; background:#090d12; border:1px solid var(--line,#2c3844); border-radius:5px; margin-top:12px; }
+.ai-browser-frame[hidden] { display:none; }
+.ai-browser-note { margin:10px 0; font-size:11px; line-height:1.5; color:var(--muted,#9badbb); }

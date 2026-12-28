@@ -1,0 +1,12 @@
+# Retained raw writer-failure fixtures are digest-pinned evidence.
+/crates/local-ai-tools/tests/fixtures/invalid-file-write-path-r63-76.json -text
+/crates/local-ai-tools/tests/fixtures/interrupted-file-write-r63-76.json-fragment -text
+# Retained session/continuity fixtures moved with the native desktop journal.
+/crates/local-ai-desktop/src/fixtures/rx7900xt-* -text
+
+# Captured skill schemas retain their original source bytes after ownership moves.
+/crates/local-ai-desktop/src/fixtures/skill-r*-*.json -text whitespace=cr-at-eol
+
+# Retained context-preview fixtures keep their captured checkout bytes.
+/crates/local-ai-desktop/src/fixtures/native_file_read_pod_ord8.json -text whitespace=cr-at-eol
+/crates/local-ai-desktop/src/fixtures/project_search_ord*_representative.json -text whitespace=cr-at-eol

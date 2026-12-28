@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "description": "Search only. Omit on load, status, unload and read_resource.",
+          "maximum": 16,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "operation": {
+          "const": "search",
+          "type": "string"
+        },
+        "query": {
+          "description": "Search only: a reusable procedure/topic, not a project filename lookup.",
+          "type": "string"
+        },
+        "thinking": {
+          "description": "Effort for the NEXT model step after this result, once. Omitted=high. xhigh uses the existing higher budget; max is its compatibility alias. Platform metadata, never a tool argument.",
+          "enum": [
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "type": "string"
+        },
+        "thinking_reason": {
+          "description": "Optional short public reason for the next step's effort choice: its complexity or uncertainty. No private reasoning, source code or secrets. Recorded with this call; no extra inference.",
+          "maxLength": 160,
+          "minLength": 1,
+          "pattern": "^[^\\r\\n]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "operation",
+        "query"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Exact installed skill name returned by search. Load the full instructions.",
+          "type": "string"
+        },
+        "operation": {
+          "const": "load",
+          "type": "string"
+        },
+        "thinking": {
+          "description": "Effort for the NEXT model step after this result, once. Omitted=high. xhigh uses the existing higher budget; max is its compatibility alias. Platform metadata, never a tool argument.",
+          "enum": [
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "type": "string"
+        },
+        "thinking_reason": {
+          "description": "Optional short public reason for the next step's effort choice: its complexity or uncertainty. No private reasoning, source code or secrets. Recorded with this call; no extra inference.",
+          "maxLength": 160,
+          "minLength": 1,
+          "pattern": "^[^\\r\\n]*$",
+          "type": "string"
+        },
+        "version": {
+          "default": null,
+          "description": "Load only: select an installed version when several versions exist.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "operation",
+        "name"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "byte_start": {
+          "description": "Read_resource only. Omit on load, search, status and unload.",
+          "maximum": 1048576,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "name": {
+          "description": "Exact name of an active skill, not a project or tool name.",
+          "type": "string"
+        },
+        "operation": {
+          "const": "read_resource",
+          "type": "string"
+        },
+        "path": {
+          "description": "Read_resource only: SKILL.md or an exact resource path from load/status.",
+          "type": "string"
+        },
+        "thinking": {
+          "description": "Effort for the NEXT model step after this result, once. Omitted=high. xhigh uses the existing higher budget; max is its compatibility alias. Platform metadata, never a tool argument.",
+          "enum": [
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "type": "string"
+        },
+        "thinking_reason": {
+          "description": "Optional short public reason for the next step's effort choice: its complexity or uncertainty. No private reasoning, source code or secrets. Recorded with this call; no extra inference.",
+          "maxLength": 160,
+          "minLength": 1,
+          "pattern": "^[^\\r\\n]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "operation",
+        "name",
+        "path"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "operation": {
+          "const": "status",
+          "type": "string"
+        },
+        "thinking": {
+          "description": "Effort for the NEXT model step after this result, once. Omitted=high. xhigh uses the existing higher budget; max is its compatibility alias. Platform metadata, never a tool argument.",
+          "enum": [
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "type": "string"
+        },
+        "thinking_reason": {
+          "description": "Optional short public reason for the next step's effort choice: its complexity or uncertainty. No private reasoning, source code or secrets. Recorded with this call; no extra inference.",
+          "maxLength": 160,
+          "minLength": 1,
+          "pattern": "^[^\\r\\n]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "operation"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "operation": {
+          "const": "unload",
+          "type": "string"
+        },
+        "thinking": {
+          "description": "Effort for the NEXT model step after this result, once. Omitted=high. xhigh uses the existing higher budget; max is its compatibility alias. Platform metadata, never a tool argument.",
+          "enum": [
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "type": "string"
+        },
+        "thinking_reason": {
+          "description": "Optional short public reason for the next step's effort choice: its complexity or uncertainty. No private reasoning, source code or secrets. Recorded with this call; no extra inference.",
+          "maxLength": 160,
+          "minLength": 1,
+          "pattern": "^[^\\r\\n]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "operation",
+        "name"
+      ],
+      "type": "object"
+    }
+  ],
+  "properties": {
+    "operation": {
+      "description": "Required selector. Choose one operation; never infer it from other fields. load accepts name and optional version only; omit limit and byte_start on load.",
+      "enum": [
+        "search",
+        "load",
+        "read_resource",
+        "status",
+        "unload"
+      ],
+      "type": "string"
+    },
+    "thinking": {
+      "description": "Effort for the NEXT model step after this result, once. Omitted=high. xhigh uses the existing higher budget; max is its compatibility alias. Platform metadata, never a tool argument.",
+      "enum": [
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "type": "string"
+    },
+    "thinking_reason": {
+      "description": "Optional short public reason for the next step's effort choice: its complexity or uncertainty. No private reasoning, source code or secrets. Recorded with this call; no extra inference.",
+      "maxLength": 160,
+      "minLength": 1,
+      "pattern": "^[^\\r\\n]*$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "operation"
+  ],
+  "title": "SkillRequest",
+  "type": "object"
+}

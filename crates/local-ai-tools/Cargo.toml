@@ -1,0 +1,47 @@
+[package]
+name = "local-ai-tools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64.workspace = true
+local-ai-browser = { version = "=0.1.1", path = "../local-ai-browser" }
+local-ai-controller = { version = "=0.1.1", path = "../local-ai-controller" }
+local-ai-core = { version = "=0.1.1", path = "../local-ai-core" }
+local-ai-host = { version = "=0.1.1", path = "../local-ai-host" }
+local-ai-isolation = { version = "=0.1.1", path = "../local-ai-isolation" }
+local-ai-memory = { version = "=0.1.1", path = "../local-ai-memory" }
+local-ai-project = { version = "=0.1.1", path = "../local-ai-project" }
+local-ai-research = { version = "=0.1.1", path = "../local-ai-research" }
+local-ai-store = { version = "=0.1.1", path = "../local-ai-store" }
+local-ai-vault = { version = "=0.1.1", path = "../local-ai-vault" }
+getrandom.workspace = true
+jiff.workspace = true
+rmcp.workspace = true
+rusqlite.workspace = true
+rust-stemmers.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+uuid.workspace = true
+signal-hook.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["fs"] }
+ureq.workspace = true
+url.workspace = true
+zeroize.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix.workspace = true
+
+[dev-dependencies]
+local-ai-model = { version = "=0.1.1", path = "../local-ai-model" }
+toml.workspace = true
+
+[lints]
+workspace = true

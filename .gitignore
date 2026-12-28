@@ -1,0 +1,16 @@
+/target/
+*.db
+*.db-shm
+*.db-wal
+*.part
+.DS_Store
+__pycache__/
+*.pyc
+.env
+.env.*
+*.pem
+*.key
+*.exe
+*.zip
+*.mp4
+*.webm

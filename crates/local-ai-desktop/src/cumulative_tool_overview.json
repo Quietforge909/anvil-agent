@@ -1,0 +1,174 @@
+[
+  {
+    "name": "communication.send",
+    "purpose": "Queue a project-scoped request or update to listed recipient IDs; reply_to links replies. The to list and incoming peer messages appear in runtime context."
+  },
+  {
+    "name": "artifact.download",
+    "purpose": "Download artifact to quarantine"
+  },
+  {
+    "name": "artifact.import",
+    "purpose": "Import exact quarantined artifact"
+  },
+  {
+    "name": "browser.action",
+    "purpose": "Browser actions: command is an object. Navigate with kind=navigate,url=HTTP(S); no file:// or workspace paths."
+  },
+  {
+    "name": "browser.capture",
+    "purpose": "Capture browser screenshot"
+  },
+  {
+    "name": "browser.session.close",
+    "purpose": "Close an existing browser session."
+  },
+  {
+    "name": "browser.session.start",
+    "purpose": "Start browser with {}: configured network scope, disposable, headless, 1280x720. Optional overrides."
+  },
+  {
+    "name": "catalog.load",
+    "purpose": "Optional schema inspection: name=TOOL. Loads arguments without executing; direct calls still auto-load."
+  },
+  {
+    "name": "checklist",
+    "purpose": "Track model-declared task outcomes and supporting observations."
+  },
+  {
+    "name": "credential.generate",
+    "purpose": "Generate and encrypt account credentials"
+  },
+  {
+    "name": "credential.handle.issue",
+    "purpose": "Issue scoped credential handle"
+  },
+  {
+    "name": "credential.handle.revoke",
+    "purpose": "Revoke ephemeral credential handle"
+  },
+  {
+    "name": "credential.list",
+    "purpose": "List encrypted credential metadata"
+  },
+  {
+    "name": "credential.revoke",
+    "purpose": "Revoke encrypted credential"
+  },
+  {
+    "name": "file.patch",
+    "purpose": "Edit one file: old_text/new_text, batch edits, or line ranges."
+  },
+  {
+    "name": "file.read",
+    "purpose": "Read path; optional numeric start_line/end_line (inclusive). start_line alone reads one line. Directory path lists entries; mode=function selects functions."
+  },
+  {
+    "name": "file.write",
+    "purpose": "Write: operation=complete, path, text. Multiple: operation=complete, files:[{path,text}]. Use operation=stage for unfinished text."
+  },
+  {
+    "name": "goal.cancel",
+    "purpose": "Cancel a durable goal."
+  },
+  {
+    "name": "goal.create",
+    "purpose": "Create a durable task goal."
+  },
+  {
+    "name": "goal.finish",
+    "purpose": "Submit a completed durable goal outcome."
+  },
+  {
+    "name": "goal.pause",
+    "purpose": "Pause a durable goal."
+  },
+  {
+    "name": "goal.resume",
+    "purpose": "Resume a paused durable goal."
+  },
+  {
+    "name": "goal.resume_after",
+    "purpose": "Schedule a durable goal continuation."
+  },
+  {
+    "name": "goal.status",
+    "purpose": "Inspect durable goal state."
+  },
+  {
+    "name": "goal.update",
+    "purpose": "Update durable goal details."
+  },
+  {
+    "name": "mcp.libreoffice.artifact_2erender",
+    "purpose": "Render every Office page"
+  },
+  {
+    "name": "mcp.libreoffice.document_2ecreate",
+    "purpose": "Create editable document"
+  },
+  {
+    "name": "mcp.libreoffice.presentation_2ecreate",
+    "purpose": "Create editable presentation"
+  },
+  {
+    "name": "plan.read",
+    "purpose": "Read the current optional execution plan."
+  },
+  {
+    "name": "plan.update",
+    "purpose": "Update an existing plan step when its outcome changes."
+  },
+  {
+    "name": "problems",
+    "purpose": "Record, inspect, and update task problems."
+  },
+  {
+    "name": "process.job",
+    "purpose": "Run commands, inspect background job status, or cancel jobs. The loaded schema specifies waiting, background execution and optional job IDs."
+  },
+  {
+    "name": "process.run",
+    "purpose": "Run command OR program+arguments; omit unused fields. Extra environment optional."
+  },
+  {
+    "name": "project.context",
+    "purpose": "Compile bounded project context"
+  },
+  {
+    "name": "project.explore",
+    "purpose": "Explore a large repository without redundant reads"
+  },
+  {
+    "name": "project.instructions",
+    "purpose": "Resolve project instructions for path"
+  },
+  {
+    "name": "project.map",
+    "purpose": "Inspect revision-bound project map"
+  },
+  {
+    "name": "project.navigate",
+    "purpose": "Navigate definitions, callers, and dependencies"
+  },
+  {
+    "name": "project.search",
+    "purpose": "Search revision-bound project intelligence"
+  },
+  {
+    "name": "research.notes",
+    "purpose": "Persistent research claims and evidence; usage instructions are in the grounded-research skill. Saved records remain available independently."
+  },
+  {
+    "name": "research.select",
+    "purpose": "Search and read public sources"
+  },
+  {
+    "name": "skill",
+    "purpose": "Search, load, or manage reusable task procedures."
+  },
+  {
+    "name": "terminal.session",
+    "purpose": "Start, use, or cancel isolated interactive terminals."
+  }
+]

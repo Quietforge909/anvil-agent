@@ -1,0 +1,6 @@
+/* One measured grid across navigation, actions and tool tracking. */
+.pixel-icon{display:inline-block;vertical-align:-3px;flex:none;width:16px;height:16px;color:currentColor;overflow:visible;shape-rendering:crispEdges;fill:currentColor;stroke:none}
+.button>.pixel-icon,button>.pixel-icon{margin-inline-end:6px}.icon-only>.pixel-icon,[data-icon-only]>.pixel-icon{margin:0}
+[data-pixel-icon]{display:inline-grid;place-items:center;vertical-align:middle;flex:none;line-height:1}
+.pixel-icon-small{width:12px;height:12px}.pixel-icon-large{width:20px;height:20px}
+@media(prefers-reduced-motion:reduce){.pixel-icon{animation:none!important}}

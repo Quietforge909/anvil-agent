@@ -1,0 +1,116 @@
+{
+  "source": "Retained R128 PatchHarbor interrupted file.write, 2026-10-24; no action executed.",
+  "tool": {
+    "name": "file.write",
+    "description": "Write files. 1=new requires 2=[{path,text,complete}] (1\u20138 paths); nested keys stay named. complete=true publishes a new target. Partial writes keep this tool available until publication or discard.\nNumbered fields: 1=operation, 2=files. Keys may appear in any order; omit optional keys. Values keep their declared types. Nested data keeps named fields. Use extra={original_name:value} only for additional native fields. thinking remains named when offered.",
+    "input_schema": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "oneOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "1": {
+                  "const": "new"
+                },
+                "2": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "complete": {
+                        "description": "true explicitly finalizes this file; false retains a continuation.",
+                        "type": "boolean"
+                      },
+                      "path": {
+                        "description": "Model-chosen relative filename, separate from file content.",
+                        "maxLength": 4096,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "text": {
+                        "maxLength": 262144,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "text",
+                      "complete"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 8,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "thinking": {
+                  "description": "Auto effort for the next model step after this result. Omitted=high. Platform metadata; not passed to the tool.",
+                  "enum": [
+                    "high",
+                    "max"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "1",
+                "2"
+              ],
+              "type": "object"
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "1": {
+          "const": "new",
+          "description": "operation. "
+        },
+        "2": {
+          "description": "files. ",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "complete": {
+                "description": "true explicitly finalizes this file; false retains a continuation.",
+                "type": "boolean"
+              },
+              "path": {
+                "description": "Model-chosen relative filename, separate from file content.",
+                "maxLength": 4096,
+                "minLength": 1,
+                "type": "string"
+              },
+              "text": {
+                "maxLength": 262144,
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "text",
+              "complete"
+            ],
+            "type": "object"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "type": "array"
+        },
+        "thinking": {
+          "description": "thinking. Auto effort for the next model step after this result. Omitted=high. Platform metadata; not passed to the tool.",
+          "enum": [
+            "high",
+            "max"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object",
+      "x-local-ai-numbered-v1": "{\"name\":\"file.write\",\"description\":\"Create files with operation=new and files:[{path,text,complete}]. Draft operations become available after a write is staged.\",\"input_schema\":{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"oneOf\":[{\"additionalProperties\":false,\"properties\":{\"files\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"complete\":{\"description\":\"true explicitly finalizes this file; false retains a continuation.\",\"type\":\"boolean\"},\"path\":{\"description\":\"Model-chosen relative filename, separate from file content.\",\"maxLength\":4096,\"minLength\":1,\"type\":\"string\"},\"text\":{\"maxLength\":262144,\"type\":\"string\"}},\"required\":[\"path\",\"text\",\"complete\"],\"type\":\"object\"},\"maxItems\":8,\"minItems\":1,\"type\":\"array\"},\"operation\":{\"const\":\"new\"},\"thinking\":{\"description\":\"Auto effort for the next model step after this result. Omitted=high. Platform metadata; not passed to the tool.\",\"enum\":[\"high\",\"max\"],\"type\":\"string\"}},\"required\":[\"operation\",\"files\"],\"type\":\"object\"}],\"x-local-ai-owned-tool-state-v1\":{\"fields\":{},\"source\":{\"description\":\"operation=new: files:[{path,text,complete}], 1-8 distinct relative paths. complete=true publishes new files. operation=append: write_id, offset=next_offset, text, complete; send only new text. finish publishes new files; replace publishes staged replacements; inspect/skip/rebase manage open writes. Interrupted content survives.\",\"input_schema\":{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"oneOf\":[{\"additionalProperties\":false,\"properties\":{\"files\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"complete\":{\"description\":\"true explicitly finalizes this file; false retains a continuation.\",\"type\":\"boolean\"},\"path\":{\"description\":\"Model-chosen relative filename, separate from file content.\",\"maxLength\":4096,\"minLength\":1,\"type\":\"string\"},\"text\":{\"maxLength\":262144,\"type\":\"string\"}},\"required\":[\"path\",\"text\",\"complete\"],\"type\":\"object\"},\"maxItems\":8,\"minItems\":1,\"type\":\"array\"},\"operation\":{\"const\":\"new\"},\"thinking\":{\"description\":\"Auto effort for the next model step after this result. Omitted=high. Platform metadata; not passed to the tool.\",\"enum\":[\"high\",\"max\"],\"type\":\"string\"}},\"required\":[\"operation\",\"files\"],\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"complete\":{\"type\":\"boolean\"},\"offset\":{\"description\":\"Exact returned next_offset, in UTF-8 bytes.\",\"minimum\":0,\"type\":\"integer\"},\"operation\":{\"const\":\"append\"},\"text\":{\"maxLength\":262144,\"type\":\"string\"},\"thinking\":{\"description\":\"Auto effort for the next model step after this result. Omitted=high. Platform metadata; not passed to the tool.\",\"enum\":[\"high\",\"max\"],\"type\":\"string\"},\"write_id\":{\"description\":\"Reuse the write_id returned for this staged content, not a file-read or tool-call ID.\",\"pattern\":\"^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\",\"type\":\"string\"}},\"required\":[\"operation\",\"write_id\",\"offset\",\"text\",\"complete\"],\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"operation\":{\"const\":\"finish\"},\"thinking\":{\"description\":\"Auto effort for the next model step after this result. Omitted=high. Platform metadata; not passed to the tool.\",\"enum\":[\"high\",\"max\"],\"type\":\"string\"},\"write_id\":{\"description\":\"Reuse the write_id returned for this staged content, not a file-read or tool-call ID.\",\"pattern\":\"^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\",\"type\":\"string\"}},\"required\":[\"operation\",\"write_id\"],\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"operation\":{\"const\":\"replace\"},\"thinking\":{\"description\":\"Auto effort for the next model step after this result. Omitted=high. Platform metadata; not passed to the tool.\",\"enum\":[\"high\",\"max\"],\"type\":\"string\"},\"write_id\":{\"description\":\"Reuse the write_id returned for this staged content, not a file-read or tool-call ID.\",\"pattern\":\"^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\",\"type\":\"string\"}},\"required\":[\"operation\",\"write_id\"],\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"operation\":{\"const\":\"skip\"},\"thinking\":{\"description\":\"Auto effort for the next model step after this result. Omitted=high. Platform metadata; not passed to the tool.\",\"enum\":[\"high\",\"max\"],\"type\":\"string\"},\"write_id\":{\"description\":\"Reuse the write_id returned for this staged content, not a file-read or tool-call ID.\",\"pattern\":\"^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\",\"type\":\"string\"}},\"required\":[\"operation\",\"write_id\"],\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"operation\":{\"const\":\"rebase\"},\"thinking\":{\"description\":\"Auto effort for the next model step after this result. Omitted=high. Platform metadata; not passed to the tool.\",\"enum\":[\"high\",\"max\"],\"type\":\"string\"},\"write_id\":{\"description\":\"Reuse the write_id returned for this staged content, not a file-read or tool-call ID.\",\"pattern\":\"^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\",\"type\":\"string\"}},\"required\":[\"operation\",\"write_id\"],\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"limit_bytes\":{\"maximum\":16384,\"minimum\":1,\"type\":\"integer\"},\"offset\":{\"minimum\":0,\"type\":\"integer\"},\"operation\":{\"const\":\"inspect\"},\"path\":{\"description\":\"Model-chosen relative filename, separate from file content.\",\"maxLength\":4096,\"minLength\":1,\"type\":\"string\"},\"staged\":{\"description\":\"true reads retained new content; default reads the existing target or selected duplicate.\",\"type\":\"boolean\"},\"thinking\":{\"description\":\"Auto effort for the next model step after this result. Omitted=high. Platform metadata; not passed to the tool.\",\"enum\":[\"high\",\"max\"],\"type\":\"string\"},\"write_id\":{\"description\":\"Reuse the write_id returned for this staged content, not a file-read or tool-call ID.\",\"pattern\":\"^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\",\"type\":\"string\"}},\"required\":[\"operation\",\"write_id\"],\"type\":\"object\"}]},\"name\":\"file.write\"},\"targets\":{}}}}"
+    }
+  },
+  "arguments": "{\"1\":\"new\",\"2\":[{\"complete\": true, \"path\": \"patchharbor/db.py\", \"text\": \"\\\"\\\"\\\"PatchHarbor data layer.\\n\\nSQLite-backed. The design separates three concerns so that the required\\nbehaviors survive further development:\\n\\n* ``finding_versions``   - immutable source-of-truth versions of findings,\\n  keyed by (tenant_id, source, external_id) and versioned by ``observed_at``\\n  (the source *effective* time, distinct from real ingestion time). This is\\n  what makes ``as_of`` time-travel possible and keeps import idempotent.\\n* ``finding_state``      - a per-(tenant_id, external_id) overlay holding the\\n  editable current ``status`` and ``internal_notes``. Edits never touch the\\n  versioned source data.\\n* ``audit``              - an append-only log; there is no mutation/delete\\n  endpoint.\\n\\n``remediation_cost_cents`` is stored as INTEGER (never float).\\n\\\"\\\"\\\"\\n\\nimport json\\nimport os\\nimport sqlite3\\nimport time\\nimport hashlib\\nimport uuid\\n\\nfrom . import config\\n\\n\\n# ---------------------------------------------------------------------------\\n# Connection / schema\\n# ---------------------------------------------------------------------------\\n\\ndef db_path():\\n    return os.environ.get(\\\"PATCHHARBOR_DB\\\", os.path.join(\\\".runtime\\\", \\\"patchharbor.db\\\"))\\n\\n\\nSCHEMA = \\\"\\\"\\\"\\nCREATE TABLE IF NOT EXISTS tenants(\\n    id TEXT PRIMARY KEY\\n);\\n\\nCREATE TABLE IF NOT EXISTS users(\\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\\n    tenant_id TEXT NOT NULL REFERENCES tenants(id),\\n    username TEXT NOT NULL,\\n    role TEXT NOT NULL,\\n    password_hash TEXT NOT NULL,\\n    created_at REAL NOT NULL,\\n    UNIQUE(tenant_id, username)\\n);\\nCREATE INDEX IF NOT EXISTS idx_users_username ON users(username);\\n\\nCREATE TABLE IF NOT EXISTS sessions(\\n    session_id TEXT PRIMARY KEY,\\n    user_id INTEGER NOT NULL REFERENCES users(id),\\n    tenant_id TEXT NOT NULL,\\n    role TEXT NOT NULL,\\n    username TEXT NOT NULL,\\n    csrf_token TEXT NOT NULL,\\n    created_at REAL NOT NULL,\\n    expires_at REAL NOT NULL\\n);\\nCREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);\\n\\n-- Immutable source"
+}

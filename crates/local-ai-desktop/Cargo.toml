@@ -1,0 +1,53 @@
+[package]
+name = "local-ai-desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[features]
+default = []
+native-attached-inference = []
+
+[dependencies]
+hmac = "=0.13.0"
+base64.workspace = true
+getrandom.workspace = true
+html2text.workspace = true
+httparse = "=1.10.1"
+indexmap.workspace = true
+jiff = { workspace = true, features = ["tzdb-bundle-always"] }
+local-ai-core = { version = "=0.1.1", path = "../local-ai-core" }
+local-ai-browser = { version = "=0.1.1", path = "../local-ai-browser" }
+local-ai-model = { version = "=0.1.1", path = "../local-ai-model" }
+local-ai-vault = { version = "=0.1.1", path = "../local-ai-vault" }
+local-ai-controller = { version = "=0.1.1", path = "../local-ai-controller" }
+local-ai-host = { version = "=0.1.1", path = "../local-ai-host" }
+local-ai-isolation = { version = "=0.1.1", path = "../local-ai-isolation" }
+local-ai-memory = { version = "=0.1.1", path = "../local-ai-memory" }
+local-ai-research = { version = "=0.1.1", path = "../local-ai-research" }
+local-ai-project = { version = "=0.1.1", path = "../local-ai-project" }
+local-ai-store = { version = "=0.1.1", path = "../local-ai-store" }
+local-ai-tools = { version = "=0.1.1", path = "../local-ai-tools" }
+rusqlite.workspace = true
+sha2.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+subtle = "=2.6.1"
+thiserror.workspace = true
+
+tempfile.workspace = true
+uuid = { workspace = true, features = ["v4"] }
+ureq.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix.workspace = true
+chacha20poly1305.workspace = true
+
+[dev-dependencies]
+keyring.workspace = true
+
+[lints]
+workspace = true

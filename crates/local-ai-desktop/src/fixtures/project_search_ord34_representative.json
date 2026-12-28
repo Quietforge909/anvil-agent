@@ -1,0 +1,189 @@
+{
+  "results": [
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 16393,
+          "lane": "lexical_bm25",
+          "rank": 1,
+          "raw_score_millionths": 10084871,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 23809,
+          "lane": "symbol",
+          "rank": 3,
+          "raw_score_millionths": 1000000,
+          "reason": "structural function `revision_working_set_entries` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 13114,
+          "lane": "portable_graph",
+          "rank": 1,
+          "raw_score_millionths": 2000000,
+          "reason": "portable Call reference `recency_rank_mutated_working_set_paths` is Exact"
+        }
+      ],
+      "end_line": 22459,
+      "fused_score_millionths": 53316,
+      "path": "crates/local-ai-cli/src/platform.rs",
+      "source_sha256": "3d8588022d2dc6a7755fb6252302f4523391c6f5c791b6320e83fd5b0197af1d",
+      "start_line": 22380,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 24590,
+          "lane": "symbol",
+          "rank": 1,
+          "raw_score_millionths": 4000000,
+          "reason": "structural enum `CodingHandoffNoteDisposition` from tree-sitter-portable"
+        }
+      ],
+      "end_line": 757,
+      "fused_score_millionths": 24590,
+      "path": "crates/local-ai-controller/src/coding_qualification.rs",
+      "source_sha256": "2b4ff34f2e80257c7dac2a2d69d11017af27829efb09868807f4184cfafcdb05",
+      "start_line": 678,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 24193,
+          "lane": "symbol",
+          "rank": 2,
+          "raw_score_millionths": 4000000,
+          "reason": "structural struct `CodingHandoffNote` from tree-sitter-portable"
+        }
+      ],
+      "end_line": 294,
+      "fused_score_millionths": 24193,
+      "path": "crates/local-ai-controller/src/compact_plan.rs",
+      "source_sha256": "729a92e4f0ec89f6ee51c00a758b6d02f9235aa0f626bc529d7344497fcc6b94",
+      "start_line": 215,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 16129,
+          "lane": "lexical_bm25",
+          "rank": 2,
+          "raw_score_millionths": 5994118,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        }
+      ],
+      "end_line": 80,
+      "fused_score_millionths": 16129,
+      "path": "crates/local-ai-isolation/tests/fixtures/sealed-aegis-rule/oracle/main.rs",
+      "source_sha256": "1d4e737ba6024580d304e8abb5957e41bf6f99ffed9bd26ffb82b10b9b8fdf6b",
+      "start_line": 1,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 15873,
+          "lane": "lexical_bm25",
+          "rank": 3,
+          "raw_score_millionths": 5966594,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        }
+      ],
+      "end_line": 80,
+      "fused_score_millionths": 15873,
+      "path": "crates/local-ai-tools/examples/qualification_support/mod.rs",
+      "source_sha256": "6815e24e8dd7415e4279744ee7b0e34d1c6da55553b88e5a923835516ed0043c",
+      "start_line": 1,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 15625,
+          "lane": "lexical_bm25",
+          "rank": 4,
+          "raw_score_millionths": 5965024,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        }
+      ],
+      "end_line": 80,
+      "fused_score_millionths": 15625,
+      "path": "crates/local-ai-isolation/tests/fixtures/sealed-window-forge/oracle/main.rs",
+      "source_sha256": "b3788860f353155ee351f9bf201c910e22ea6a3b5803619c511264e2ff4b7451",
+      "start_line": 1,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 15384,
+          "lane": "lexical_bm25",
+          "rank": 5,
+          "raw_score_millionths": 5956730,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        }
+      ],
+      "end_line": 80,
+      "fused_score_millionths": 15384,
+      "path": "crates/local-ai-controller/tests/sliced_audit.rs",
+      "source_sha256": "2daf108ae47b2967f23ace079653723a180b548778574b8d5a14e66c65f04b1b",
+      "start_line": 1,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 15151,
+          "lane": "lexical_bm25",
+          "rank": 6,
+          "raw_score_millionths": 5943229,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        }
+      ],
+      "end_line": 80,
+      "fused_score_millionths": 15151,
+      "path": "crates/local-ai-core/src/digest.rs",
+      "source_sha256": "6d4d2cb7db456e33d4471ee63666e9a8ef4e6c49257454ee351a40f48169d129",
+      "start_line": 1,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 14925,
+          "lane": "lexical_bm25",
+          "rank": 7,
+          "raw_score_millionths": 5940270,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        }
+      ],
+      "end_line": 80,
+      "fused_score_millionths": 14925,
+      "path": "crates/local-ai-vault/src/master_key.rs",
+      "source_sha256": "a8ef0a49d02c7167e79b31b9a6e5b5cb3656c2a54fbbbfe2e7f0452cd853cc7e",
+      "start_line": 1,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 14705,
+          "lane": "lexical_bm25",
+          "rank": 8,
+          "raw_score_millionths": 5933068,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        }
+      ],
+      "end_line": 80,
+      "fused_score_millionths": 14705,
+      "path": "crates/local-ai-core/src/capability.rs",
+      "source_sha256": "a1338d8a4c74ff48a00659e2b9401f4962f675999c1e1af6990249e62381fe87",
+      "start_line": 1,
+      "span_kind": "representative"
+    }
+  ],
+  "workspace_revision": "9d2e6589f7cb8afa16731d9b1391a47e8cd1d6e27d6c447e98b1dc71e9e1c7d7"
+}

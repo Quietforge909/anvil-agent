@@ -1,0 +1,1053 @@
+{
+  "results": [
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 15873,
+          "lane": "lexical_bm25",
+          "rank": 3,
+          "raw_score_millionths": 5569513,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 23076,
+          "lane": "symbol",
+          "rank": 5,
+          "raw_score_millionths": 1000000,
+          "reason": "structural constant `DEFINITION_FILE` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 12307,
+          "lane": "portable_graph",
+          "rank": 5,
+          "raw_score_millionths": 2000000,
+          "reason": "portable Call reference `definition_from_draft` is Exact"
+        },
+        {
+          "fused_score_millionths": 10526,
+          "lane": "portable_graph",
+          "rank": 16,
+          "raw_score_millionths": 1000000,
+          "reason": "portable Call reference `validate_definition_draft` is Ambiguous"
+        },
+        {
+          "fused_score_millionths": 7766,
+          "lane": "portable_graph",
+          "rank": 43,
+          "raw_score_millionths": 500000,
+          "reason": "portable Call reference `definition_file` is Unresolved"
+        }
+      ],
+      "end_line": 94,
+      "fused_score_millionths": 69548,
+      "path": "crates/local-ai-controller/src/coding_campaign.rs",
+      "source_sha256": "263693cbc0b99e178604a9362cfc4ffdb979715282891d87204834e55698e73a",
+      "start_line": 15,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 15151,
+          "lane": "lexical_bm25",
+          "rank": 6,
+          "raw_score_millionths": 5372402,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 22388,
+          "lane": "symbol",
+          "rank": 7,
+          "raw_score_millionths": 1000000,
+          "reason": "structural constant `DEFINITION_FILE` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 11940,
+          "lane": "portable_graph",
+          "rank": 7,
+          "raw_score_millionths": 2000000,
+          "reason": "portable Call reference `definition_bytes` is Exact"
+        },
+        {
+          "fused_score_millionths": 10126,
+          "lane": "portable_graph",
+          "rank": 19,
+          "raw_score_millionths": 1000000,
+          "reason": "portable Call reference `validate_definition_draft` is Ambiguous"
+        },
+        {
+          "fused_score_millionths": 7547,
+          "lane": "portable_graph",
+          "rank": 46,
+          "raw_score_millionths": 500000,
+          "reason": "portable Call reference `definition_file` is Unresolved"
+        }
+      ],
+      "end_line": 105,
+      "fused_score_millionths": 67152,
+      "path": "crates/local-ai-controller/src/workbench.rs",
+      "source_sha256": "1ea799fa5f81658c0495bce564fa3d030cf117c6947288e3152179d358405d3a",
+      "start_line": 26,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 15384,
+          "lane": "lexical_bm25",
+          "rank": 5,
+          "raw_score_millionths": 5513800,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 20547,
+          "lane": "symbol",
+          "rank": 13,
+          "raw_score_millionths": 1000000,
+          "reason": "structural struct `CorpusDefinition` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 11594,
+          "lane": "portable_graph",
+          "rank": 9,
+          "raw_score_millionths": 2000000,
+          "reason": "portable graph target `lexical_definitions` for Call reference"
+        },
+        {
+          "fused_score_millionths": 9523,
+          "lane": "portable_graph",
+          "rank": 24,
+          "raw_score_millionths": 1000000,
+          "reason": "portable graph target `CorpusDefinition` for Call reference"
+        },
+        {
+          "fused_score_millionths": 7339,
+          "lane": "portable_graph",
+          "rank": 49,
+          "raw_score_millionths": 500000,
+          "reason": "portable Call reference `definitions` is Unresolved"
+        }
+      ],
+      "end_line": 230,
+      "fused_score_millionths": 64387,
+      "path": "crates/local-ai-memory/examples/qualify_stage5_live_memory.rs",
+      "source_sha256": "81cd8bf28a0b14b3e14106ab79101e2a5c1cda1adb0ca7252d1647fd4fc80878",
+      "start_line": 151,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 15625,
+          "lane": "lexical_bm25",
+          "rank": 4,
+          "raw_score_millionths": 5532846,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 16853,
+          "lane": "symbol",
+          "rank": 29,
+          "raw_score_millionths": 1000000,
+          "reason": "structural constant `MAX_DYNAMIC_ACTIVE_DEFINITION_BYTES` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 10958,
+          "lane": "portable_graph",
+          "rank": 13,
+          "raw_score_millionths": 2000000,
+          "reason": "portable Call reference `rebuild_definitions` is Exact"
+        },
+        {
+          "fused_score_millionths": 8080,
+          "lane": "portable_graph",
+          "rank": 39,
+          "raw_score_millionths": 1000000,
+          "reason": "portable Call reference `definition` is Ambiguous"
+        },
+        {
+          "fused_score_millionths": 7079,
+          "lane": "portable_graph",
+          "rank": 53,
+          "raw_score_millionths": 500000,
+          "reason": "portable Call reference `definitions` is Unresolved"
+        }
+      ],
+      "end_line": 109,
+      "fused_score_millionths": 58595,
+      "path": "crates/local-ai-tools/src/qualification.rs",
+      "source_sha256": "f2866d87bbbd8cd2b3cff335cf97e32c901810d01543afeb9ff95db8df158792",
+      "start_line": 30,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 11627,
+          "lane": "lexical_bm25",
+          "rank": 26,
+          "raw_score_millionths": 4418373,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 19230,
+          "lane": "symbol",
+          "rank": 18,
+          "raw_score_millionths": 1000000,
+          "reason": "structural function `matching_symbol_definitions` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 11267,
+          "lane": "portable_graph",
+          "rank": 11,
+          "raw_score_millionths": 2000000,
+          "reason": "portable Call reference `matching_symbol_definitions` is Exact"
+        },
+        {
+          "fused_score_millionths": 8695,
+          "lane": "portable_graph",
+          "rank": 32,
+          "raw_score_millionths": 1000000,
+          "reason": "portable Call reference `definition` is Ambiguous"
+        },
+        {
+          "fused_score_millionths": 7207,
+          "lane": "portable_graph",
+          "rank": 51,
+          "raw_score_millionths": 500000,
+          "reason": "portable Call reference `definitions` is Unresolved"
+        }
+      ],
+      "end_line": 1332,
+      "fused_score_millionths": 58026,
+      "path": "crates/local-ai-project/src/retrieval.rs",
+      "source_sha256": "3e1ada36ccef61c358f5979870c28a1e5d843d10e564eab80f89ec1c90cb8713",
+      "start_line": 1253,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 12820,
+          "lane": "lexical_bm25",
+          "rank": 18,
+          "raw_score_millionths": 5006158,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 23809,
+          "lane": "symbol",
+          "rank": 3,
+          "raw_score_millionths": 1000000,
+          "reason": "structural function `work_selection_control_definition` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 12698,
+          "lane": "portable_graph",
+          "rank": 3,
+          "raw_score_millionths": 2000000,
+          "reason": "portable graph target `work_selection_control_definition` for Call reference"
+        },
+        {
+          "fused_score_millionths": 7843,
+          "lane": "portable_graph",
+          "rank": 42,
+          "raw_score_millionths": 500000,
+          "reason": "portable Call reference `definitions` is Unresolved"
+        }
+      ],
+      "end_line": 196,
+      "fused_score_millionths": 57170,
+      "path": "crates/local-ai-cli/src/cumulative_tool_surface.rs",
+      "source_sha256": "74c8de8b3987eaf0241584323d481c61d4ee406551a29de21caa1118951eebb6",
+      "start_line": 117,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 13157,
+          "lane": "lexical_bm25",
+          "rank": 16,
+          "raw_score_millionths": 5136857,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 16483,
+          "lane": "symbol",
+          "rank": 31,
+          "raw_score_millionths": 1000000,
+          "reason": "structural function `stale_definition_detected` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 10666,
+          "lane": "portable_graph",
+          "rank": 15,
+          "raw_score_millionths": 2000000,
+          "reason": "portable Call reference `catalog_control_definitions` is Exact"
+        },
+        {
+          "fused_score_millionths": 7920,
+          "lane": "portable_graph",
+          "rank": 41,
+          "raw_score_millionths": 1000000,
+          "reason": "portable Call reference `definition` is Ambiguous"
+        },
+        {
+          "fused_score_millionths": 7017,
+          "lane": "portable_graph",
+          "rank": 54,
+          "raw_score_millionths": 500000,
+          "reason": "portable Call reference `stale_definition_turns` is Unresolved"
+        }
+      ],
+      "end_line": 1190,
+      "fused_score_millionths": 55243,
+      "path": "crates/local-ai-tools/tests/dynamic_model_tools.rs",
+      "source_sha256": "6d89273a10872dcc06580a04ac71051fbcffbca4886201d341ab76d198dba13d",
+      "start_line": 1111,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 16129,
+          "lane": "lexical_bm25",
+          "rank": 2,
+          "raw_score_millionths": 5589438,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 18518,
+          "lane": "symbol",
+          "rank": 21,
+          "raw_score_millionths": 1000000,
+          "reason": "structural struct `WorkspaceGrantDefinition` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 11111,
+          "lane": "portable_graph",
+          "rank": 12,
+          "raw_score_millionths": 2000000,
+          "reason": "portable Call reference `definition_for_registration` is Exact"
+        },
+        {
+          "fused_score_millionths": 8510,
+          "lane": "portable_graph",
+          "rank": 34,
+          "raw_score_millionths": 1000000,
+          "reason": "portable Call reference `definition` is Ambiguous"
+        }
+      ],
+      "end_line": 150,
+      "fused_score_millionths": 54268,
+      "path": "crates/local-ai-project/src/workspace_grant.rs",
+      "source_sha256": "9235501d6bb9041821188c723fc40365fcd56e61b8348975a3c8e86be5e23399",
+      "start_line": 71,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 16393,
+          "lane": "lexical_bm25",
+          "rank": 1,
+          "raw_score_millionths": 7982229,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 23437,
+          "lane": "symbol",
+          "rank": 4,
+          "raw_score_millionths": 1000000,
+          "reason": "structural constant `MAX_REVISION_WORKING_SET_MUTATED_FILES` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 12500,
+          "lane": "portable_graph",
+          "rank": 4,
+          "raw_score_millionths": 2000000,
+          "reason": "portable Call reference `revision_working_set_bodies` is Exact"
+        }
+      ],
+      "end_line": 324,
+      "fused_score_millionths": 52330,
+      "path": "crates/local-ai-cli/src/platform.rs",
+      "source_sha256": "3d8588022d2dc6a7755fb6252302f4523391c6f5c791b6320e83fd5b0197af1d",
+      "start_line": 245,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 14084,
+          "lane": "lexical_bm25",
+          "rank": 11,
+          "raw_score_millionths": 5253907,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 24193,
+          "lane": "symbol",
+          "rank": 2,
+          "raw_score_millionths": 1000000,
+          "reason": "structural function `tactical_plan_control_definitions` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 12903,
+          "lane": "portable_graph",
+          "rank": 2,
+          "raw_score_millionths": 2000000,
+          "reason": "portable graph target `tactical_plan_control_definitions` for Call reference"
+        }
+      ],
+      "end_line": 250,
+      "fused_score_millionths": 51180,
+      "path": "crates/local-ai-cli/src/cumulative_tactical_plan.rs",
+      "source_sha256": "f86d46b20671ca7a8f8b923284bd9ee0ae4cc1748b027a362d565ce202193969",
+      "start_line": 171,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 12987,
+          "lane": "lexical_bm25",
+          "rank": 17,
+          "raw_score_millionths": 5066610,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 24590,
+          "lane": "symbol",
+          "rank": 1,
+          "raw_score_millionths": 1000000,
+          "reason": "structural function `stage_issue_control_definition` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 13114,
+          "lane": "portable_graph",
+          "rank": 1,
+          "raw_score_millionths": 2000000,
+          "reason": "portable Use reference `ToolDefinition` is Exact"
+        }
+      ],
+      "end_line": 146,
+      "fused_score_millionths": 50691,
+      "path": "crates/local-ai-cli/src/cumulative_stage_issue.rs",
+      "source_sha256": "c5c7564282aa4d64c2cad0b3214869dd8c87f62af1a28a27f3789057ba5dfe44",
+      "start_line": 67,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 14925,
+          "lane": "lexical_bm25",
+          "rank": 7,
+          "raw_score_millionths": 5368558,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 18987,
+          "lane": "symbol",
+          "rank": 19,
+          "raw_score_millionths": 1000000,
+          "reason": "structural constant `DEFINITION_ROLE` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 8602,
+          "lane": "portable_graph",
+          "rank": 33,
+          "raw_score_millionths": 1000000,
+          "reason": "portable Call reference `definition` is Ambiguous"
+        },
+        {
+          "fused_score_millionths": 7142,
+          "lane": "portable_graph",
+          "rank": 52,
+          "raw_score_millionths": 500000,
+          "reason": "portable Call reference `definitions` is Unresolved"
+        }
+      ],
+      "end_line": 89,
+      "fused_score_millionths": 49656,
+      "path": "crates/local-ai-project/src/scip.rs",
+      "source_sha256": "2ad25abf0a6eef8bc6eaece06ee1bff24d86fda2957dcc1d724bb51719ed3091",
+      "start_line": 10,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 9900,
+          "lane": "lexical_bm25",
+          "rank": 41,
+          "raw_score_millionths": 3643079,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 22058,
+          "lane": "symbol",
+          "rank": 8,
+          "raw_score_millionths": 1000000,
+          "reason": "structural function `tool_definitions` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 10000,
+          "lane": "portable_graph",
+          "rank": 20,
+          "raw_score_millionths": 1000000,
+          "reason": "portable graph target `tool_definitions` for Call reference"
+        },
+        {
+          "fused_score_millionths": 7476,
+          "lane": "portable_graph",
+          "rank": 47,
+          "raw_score_millionths": 500000,
+          "reason": "portable Call reference `definitions` is Unresolved"
+        }
+      ],
+      "end_line": 395,
+      "fused_score_millionths": 49434,
+      "path": "crates/local-ai-controller/tests/coding_qualification.rs",
+      "source_sha256": "e024d39f30897036d059e9fa1b6149fd19608921f30bcedb824b7e0b65d58e14",
+      "start_line": 316,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 22727,
+          "lane": "symbol",
+          "rank": 6,
+          "raw_score_millionths": 1000000,
+          "reason": "structural function `tool_definitions` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 12121,
+          "lane": "portable_graph",
+          "rank": 6,
+          "raw_score_millionths": 2000000,
+          "reason": "portable Use reference `ToolDefinition` is Exact"
+        },
+        {
+          "fused_score_millionths": 10256,
+          "lane": "portable_graph",
+          "rank": 18,
+          "raw_score_millionths": 1000000,
+          "reason": "portable Call reference `tool_definitions` is Ambiguous"
+        }
+      ],
+      "end_line": 1259,
+      "fused_score_millionths": 45104,
+      "path": "crates/local-ai-controller/src/sealed_repository.rs",
+      "source_sha256": "dcfb4352fa51c5901c155948b3b592b1ca463b559d5c044976d98f049a4dc1a1",
+      "start_line": 1180,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 12658,
+          "lane": "lexical_bm25",
+          "rank": 19,
+          "raw_score_millionths": 4921247,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 19480,
+          "lane": "symbol",
+          "rank": 17,
+          "raw_score_millionths": 1000000,
+          "reason": "structural function `definition_kind` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 11428,
+          "lane": "portable_graph",
+          "rank": 10,
+          "raw_score_millionths": 2000000,
+          "reason": "portable Call reference `definition_kind` is Exact"
+        }
+      ],
+      "end_line": 472,
+      "fused_score_millionths": 43566,
+      "path": "crates/local-ai-project/src/parser.rs",
+      "source_sha256": "6164258353dd04ffcc27735e4269300be287a972d2588fac4c77f8c73ba8957f",
+      "start_line": 393,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 13513,
+          "lane": "lexical_bm25",
+          "rank": 14,
+          "raw_score_millionths": 5163873,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 20270,
+          "lane": "symbol",
+          "rank": 14,
+          "raw_score_millionths": 1000000,
+          "reason": "structural constant `CORPUS_DEFINITION_SHA256` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 9411,
+          "lane": "portable_graph",
+          "rank": 25,
+          "raw_score_millionths": 1000000,
+          "reason": "portable graph target `CorpusDefinition` for Call reference"
+        }
+      ],
+      "end_line": 126,
+      "fused_score_millionths": 43194,
+      "path": "crates/local-ai-memory/examples/qualify_stage5_live_model.rs",
+      "source_sha256": "c184e77645c1703aeafbf805dc5035b465ab684a20295e30c25709b788f88dc6",
+      "start_line": 47,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 11363,
+          "lane": "lexical_bm25",
+          "rank": 28,
+          "raw_score_millionths": 4353455,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 21428,
+          "lane": "symbol",
+          "rank": 10,
+          "raw_score_millionths": 1000000,
+          "reason": "structural function `definition` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 9638,
+          "lane": "portable_graph",
+          "rank": 23,
+          "raw_score_millionths": 1000000,
+          "reason": "portable graph target `definition` for Call reference"
+        }
+      ],
+      "end_line": 100,
+      "fused_score_millionths": 42429,
+      "path": "crates/local-ai-controller/tests/workbench.rs",
+      "source_sha256": "2f00de41a84645944f4c9f7c2b90414b3d03a4f258685e39a0753f47e6e895a3",
+      "start_line": 21,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 10526,
+          "lane": "lexical_bm25",
+          "rank": 35,
+          "raw_score_millionths": 3934344,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 20000,
+          "lane": "symbol",
+          "rank": 15,
+          "raw_score_millionths": 1000000,
+          "reason": "structural struct `PlanNodeDefinition` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 9090,
+          "lane": "portable_graph",
+          "rank": 28,
+          "raw_score_millionths": 1000000,
+          "reason": "portable Call reference `definition` is Ambiguous"
+        }
+      ],
+      "end_line": 169,
+      "fused_score_millionths": 39616,
+      "path": "crates/local-ai-memory/src/coordination.rs",
+      "source_sha256": "69b2b356548a95ac461b6f410e713d0b58f1ae2737b3d764f9b1e31f8b16664d",
+      "start_line": 90,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 11494,
+          "lane": "lexical_bm25",
+          "rank": 27,
+          "raw_score_millionths": 4382426,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 16666,
+          "lane": "symbol",
+          "rank": 30,
+          "raw_score_millionths": 1000000,
+          "reason": "structural function `validate_workbench_definition` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 10810,
+          "lane": "portable_graph",
+          "rank": 14,
+          "raw_score_millionths": 2000000,
+          "reason": "portable Call reference `validate_workbench_definition` is Exact"
+        }
+      ],
+      "end_line": 4738,
+      "fused_score_millionths": 38970,
+      "path": "crates/local-ai-tools/src/workspace/agent.rs",
+      "source_sha256": "33892a8bcc5772d43d749aaa04b19074269a75ba40963ae3ac00d00a04a4f54c",
+      "start_line": 4659,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 12195,
+          "lane": "lexical_bm25",
+          "rank": 22,
+          "raw_score_millionths": 4581838,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 17045,
+          "lane": "symbol",
+          "rank": 28,
+          "raw_score_millionths": 1000000,
+          "reason": "structural function `tool_definition` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 8163,
+          "lane": "portable_graph",
+          "rank": 38,
+          "raw_score_millionths": 1000000,
+          "reason": "portable graph target `tool_definition` for Call reference"
+        }
+      ],
+      "end_line": 391,
+      "fused_score_millionths": 37403,
+      "path": "crates/local-ai-tools/src/catalog/registry.rs",
+      "source_sha256": "939d58db3481fdecb294e1dbd370d08f7d99a5c123578abc17304b45c41a3b5c",
+      "start_line": 312,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 10309,
+          "lane": "lexical_bm25",
+          "rank": 37,
+          "raw_score_millionths": 3924787,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 18072,
+          "lane": "symbol",
+          "rank": 23,
+          "raw_score_millionths": 1000000,
+          "reason": "structural function `tool_definition` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 8421,
+          "lane": "portable_graph",
+          "rank": 35,
+          "raw_score_millionths": 1000000,
+          "reason": "portable Call reference `tool_definition` is Ambiguous"
+        }
+      ],
+      "end_line": 1294,
+      "fused_score_millionths": 36802,
+      "path": "crates/local-ai-research/src/model.rs",
+      "source_sha256": "2448b22e03c9cefe3da24449d1cac8dc799397b3ec75b476c6748a62e355da6d",
+      "start_line": 1215,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 21126,
+          "lane": "symbol",
+          "rank": 11,
+          "raw_score_millionths": 1000000,
+          "reason": "structural struct `ToolDefinition` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 11764,
+          "lane": "portable_graph",
+          "rank": 8,
+          "raw_score_millionths": 2000000,
+          "reason": "portable graph target `ToolDefinition` for Use reference"
+        }
+      ],
+      "end_line": 290,
+      "fused_score_millionths": 32890,
+      "path": "crates/local-ai-core/src/runtime.rs",
+      "source_sha256": "e8ff1baa1399f5f779c47c4c335e32820e9e00265d24b523348db20086c1dade",
+      "start_line": 211,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 21739,
+          "lane": "symbol",
+          "rank": 9,
+          "raw_score_millionths": 1000000,
+          "reason": "structural function `tool_definitions` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 9756,
+          "lane": "portable_graph",
+          "rank": 22,
+          "raw_score_millionths": 1000000,
+          "reason": "portable graph target `tool_definitions` for Call reference"
+        }
+      ],
+      "end_line": 256,
+      "fused_score_millionths": 31495,
+      "path": "crates/local-ai-controller/tests/sliced_audit_controller.rs",
+      "source_sha256": "78e73f2324a48889a62a6fb3430536f4d5ed466a8265cf7d5fa5e61a8b82ad71",
+      "start_line": 177,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 13888,
+          "lane": "lexical_bm25",
+          "rank": 12,
+          "raw_score_millionths": 5232356,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 9876,
+          "lane": "portable_graph",
+          "rank": 21,
+          "raw_score_millionths": 1000000,
+          "reason": "portable Call reference `definition` is Ambiguous"
+        },
+        {
+          "fused_score_millionths": 7407,
+          "lane": "portable_graph",
+          "rank": 48,
+          "raw_score_millionths": 500000,
+          "reason": "portable Call reference `read_definition` is Unresolved"
+        }
+      ],
+      "end_line": 1381,
+      "fused_score_millionths": 31171,
+      "path": "crates/local-ai-controller/tests/sealed_repository.rs",
+      "source_sha256": "b1f73f6bf7b512218c9e32f4db6621cad41032a02811c2cbbc7f2cb364f9d879",
+      "start_line": 1302,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 14705,
+          "lane": "lexical_bm25",
+          "rank": 8,
+          "raw_score_millionths": 5364084,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 8888,
+          "lane": "portable_graph",
+          "rank": 30,
+          "raw_score_millionths": 1000000,
+          "reason": "portable Call reference `definition` is Ambiguous"
+        },
+        {
+          "fused_score_millionths": 7272,
+          "lane": "portable_graph",
+          "rank": 50,
+          "raw_score_millionths": 500000,
+          "reason": "portable Call reference `definitions` is Unresolved"
+        }
+      ],
+      "end_line": 342,
+      "fused_score_millionths": 30865,
+      "path": "crates/local-ai-model/src/deepseek_v4_request.rs",
+      "source_sha256": "706070f278f7634722cb81c31b956691ffdb45650dae32a13f81782864764237",
+      "start_line": 263,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 19672,
+          "lane": "path",
+          "rank": 1,
+          "raw_score_millionths": 1000000,
+          "reason": "1 query term(s) match the normalized path"
+        },
+        {
+          "fused_score_millionths": 9090,
+          "lane": "lexical_bm25",
+          "rank": 50,
+          "raw_score_millionths": 3381163,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        }
+      ],
+      "end_line": 80,
+      "fused_score_millionths": 28762,
+      "path": "crates/local-ai-memory/tests/stage6_worker_qualification/model_origin/fixtures/file-write-r63-76-model-definition.json",
+      "source_sha256": "f6c8df6e3a01547f08fff1ad719ace0b0b6186026afbbea092912031363e5fcb",
+      "start_line": 1,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 19736,
+          "lane": "symbol",
+          "rank": 16,
+          "raw_score_millionths": 1000000,
+          "reason": "structural function `tool_definitions` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 8988,
+          "lane": "portable_graph",
+          "rank": 29,
+          "raw_score_millionths": 1000000,
+          "reason": "portable graph target `tool_definitions` for Call reference"
+        }
+      ],
+      "end_line": 838,
+      "fused_score_millionths": 28724,
+      "path": "crates/local-ai-memory/tests/stage6_coding_bridge_qualification.rs",
+      "source_sha256": "c1b0f08ce398af4cfee24968329d5d2470003ba9914a6edfc089c57cf3cab48a",
+      "start_line": 759,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 10638,
+          "lane": "lexical_bm25",
+          "rank": 34,
+          "raw_score_millionths": 4075347,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 10389,
+          "lane": "portable_graph",
+          "rank": 17,
+          "raw_score_millionths": 1000000,
+          "reason": "portable Call reference `definition` is Ambiguous"
+        },
+        {
+          "fused_score_millionths": 7692,
+          "lane": "portable_graph",
+          "rank": 44,
+          "raw_score_millionths": 500000,
+          "reason": "portable Call reference `definitions` is Unresolved"
+        }
+      ],
+      "end_line": 3989,
+      "fused_score_millionths": 28719,
+      "path": "crates/local-ai-controller/src/coding_qualification.rs",
+      "source_sha256": "2b4ff34f2e80257c7dac2a2d69d11017af27829efb09868807f4184cfafcdb05",
+      "start_line": 3910,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 8064,
+          "lane": "lexical_bm25",
+          "rank": 64,
+          "raw_score_millionths": 2634794,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 18292,
+          "lane": "symbol",
+          "rank": 22,
+          "raw_score_millionths": 1000000,
+          "reason": "structural function `symbol_navigation_returns_definition_and_bounded_relationships` from tree-sitter-portable"
+        }
+      ],
+      "end_line": 973,
+      "fused_score_millionths": 26356,
+      "path": "crates/local-ai-project/tests/project_intelligence.rs",
+      "source_sha256": "0fa746356381e5e1f780f6ad64e422bc394cc187fbe1c8dd5a93fa27a7e8f7c7",
+      "start_line": 894,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 17441,
+          "lane": "symbol",
+          "rank": 26,
+          "raw_score_millionths": 1000000,
+          "reason": "structural function `tool_definitions` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 8333,
+          "lane": "portable_graph",
+          "rank": 36,
+          "raw_score_millionths": 1000000,
+          "reason": "portable graph target `tool_definitions` for Call reference"
+        }
+      ],
+      "end_line": 294,
+      "fused_score_millionths": 25774,
+      "path": "crates/local-ai-tools/examples/qualify_stage6_durable_process_fault_audit.rs",
+      "source_sha256": "a6dfc627dbb4880db1f3face21cf0cbc0d4edf62e56ee68b3ebe121b99ce6179",
+      "start_line": 215,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 17241,
+          "lane": "symbol",
+          "rank": 27,
+          "raw_score_millionths": 1000000,
+          "reason": "structural function `tool_definitions` from tree-sitter-portable"
+        },
+        {
+          "fused_score_millionths": 8247,
+          "lane": "portable_graph",
+          "rank": 37,
+          "raw_score_millionths": 1000000,
+          "reason": "portable graph target `tool_definitions` for Call reference"
+        }
+      ],
+      "end_line": 322,
+      "fused_score_millionths": 25488,
+      "path": "crates/local-ai-tools/examples/qualify_stage6_durable_terminal_audit.rs",
+      "source_sha256": "04ff7bb932de4e076a3dc9df39f3cc45372db15b9e631435331f6d6ea07832b3",
+      "start_line": 243,
+      "span_kind": "representative"
+    },
+    {
+      "contributions": [
+        {
+          "fused_score_millionths": 7142,
+          "lane": "lexical_bm25",
+          "rank": 80,
+          "raw_score_millionths": 1776690,
+          "reason": "SQLite FTS5/BM25 lexical match"
+        },
+        {
+          "fused_score_millionths": 17857,
+          "lane": "symbol",
+          "rank": 24,
+          "raw_score_millionths": 1000000,
+          "reason": "structural function `stale_definition_detected` from tree-sitter-portable"
+        }
+      ],
+      "end_line": 546,
+      "fused_score_millionths": 24999,
+      "path": "crates/local-ai-tools/examples/qualify_llama_cpp_dynamic_core.rs",
+      "source_sha256": "98ea2b4d4ba834e702e9ee887c95fd5ad6e7db5e2e6c113d3e9be3edfbab93f2",
+      "start_line": 467,
+      "span_kind": "representative"
+    }
+  ],
+  "workspace_revision": "9d2e6589f7cb8afa16731d9b1391a47e8cd1d6e27d6c447e98b1dc71e9e1c7d7"
+}

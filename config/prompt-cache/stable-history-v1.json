@@ -1,0 +1,38 @@
+{
+  "id": "stable-history-v1",
+  "checkpoint": {
+    "step_tokens": 1024,
+    "minimum_count": 32,
+    "maximum_count": 128,
+    "host_state_budget_mib": 8192
+  },
+  "backends": {
+    "vllm-octave-v1": {
+      "prefix_match_unit": 64,
+      "host_cache_mib": 2048
+    }
+  },
+  "wire_projection": {
+    "history_capsule_policy": "immutable-v1",
+    "deduplicate_continuation_receipt": true,
+    "stable_compute_guidance": true,
+    "mutable_state_frames": "append-current-updates-v1"
+  },
+  "layout": {
+    "platform_tools_before_fresh_state": true,
+    "platform_history_before_fresh_state": true,
+    "platform_active_note_before_history": false,
+    "platform_append_only_context": false,
+    "platform_retain_rendered_wire": true
+  },
+  "environment": {
+    "LOCAL_AI_TOOL_MEMORY_MODE": "permanent",
+    "LOCAL_AI_TOOL_GUIDE_FORMAT": "compact",
+    "LOCAL_AI_CONTEXT_REUSE_MODE": "stable",
+    "LOCAL_AI_LIVE_CACHE_LAYOUT": "combined",
+    "LOCAL_AI_COMPLETE_TOOL_OVERVIEW": "1",
+    "LOCAL_AI_SIMPLE_FILE_DRAFTS": "1",
+    "LOCAL_AI_SHORT_REFERENCES": "memory,communication,file-drafts,research-sources,research-notes,artifacts,skill-revisions,credentials",
+    "LOCAL_AI_STABLE_STATE_FRAMES": "1"
+  }
+}

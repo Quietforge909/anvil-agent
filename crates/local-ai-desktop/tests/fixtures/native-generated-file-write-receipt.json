@@ -1,0 +1,164 @@
+{
+  "source": "native-complete-windows-attempt11 actual native-complete-1796207237069839400/project/observations.json",
+  "scope": "Historical actual native file.write output shape only; current execution and UI qualification are separate",
+  "output": {
+    "complete": true,
+    "errors": [],
+    "open_writes": [],
+    "workspace_mutated": true,
+    "writes": [
+      {
+        "choices": [],
+        "content_lines": 1,
+        "content_sha256": "e68d20b6ff22bac1edb53f5abf894c25e0693e88b89bce303115f95bf9dec234",
+        "duplicates": [],
+        "inspected_existing": null,
+        "next_offset": 20,
+        "patch_instruction": "Previous read ranges may refer to the old version. file.patch uses the current file; read again if you need updated line numbers.",
+        "path": "native-file.txt",
+        "previous_read_ranges_stale": true,
+        "publication": {
+          "appended_bytes": 0,
+          "draft": {
+            "accepted_bytes": 20,
+            "append_count": 1,
+            "base_workspace_revision": "277dfa1e6fffbdd3875d5d265ce68b9046ec6ed4c5447e697573a7fee1d33930",
+            "content_sha256": "e68d20b6ff22bac1edb53f5abf894c25e0693e88b89bce303115f95bf9dec234",
+            "created_at_ms": 1796207292693,
+            "created_by_action_id": "01a2364c-312f-72bd-8d92-ce0b7597c8b1",
+            "draft_id": "01a2364c-317b-7d10-af9d-4f76bf658deb",
+            "path": "native-file.txt",
+            "preimage_sha256": null,
+            "status": "committed",
+            "task_id": "01a2364b-5ed4-7e42-8009-a28875cda78e",
+            "updated_at_ms": 1796207292693,
+            "updated_by_action_id": "01a2364c-312f-7f35-bf33-1462e60e033b",
+            "version": 3
+          },
+          "file_receipt": {
+            "bytes": 20,
+            "created": true,
+            "operation_id": "01a2364c-312f-7f35-bf33-1462e60e033b",
+            "path": "native-file.txt",
+            "previous_sha256": null,
+            "sha256": "e68d20b6ff22bac1edb53f5abf894c25e0693e88b89bce303115f95bf9dec234"
+          },
+          "project_refresh": {
+            "changed_paths": [],
+            "created_paths": [
+              "native-file.txt"
+            ],
+            "current_manifest_sha256": "4e123fcb57dfb5c11894605a622eaba3e2c60340ab978701c596dcf25fb2ab1f",
+            "current_snapshot_sha256": "3b9d3545986b82aa8963949a694eafb3f0b7156a6445f933319310c79d124e42",
+            "current_workspace_revision": "31ac7418ad06682f13fc2446ee6073a1530266cba7153b00df090211462e4fc9",
+            "deleted_paths": [],
+            "project_context_current": true,
+            "reconciled_after_interruption": false,
+            "refresh_error": null,
+            "settled_at": "cumulative-action-ms:1796207292693",
+            "ticket": {
+              "action_id": "01a2364c-312f-7f35-bf33-1462e60e033b",
+              "path": "native-file.txt",
+              "prepared_at": "cumulative-action-ms:1796207292693",
+              "prior_path_bytes": null,
+              "prior_path_sha256": null,
+              "prior_snapshot_sha256": "8189caf6fdd18a834fc91916a6c73d38a291b8c7bfc25bba1077000d7ed8b61b",
+              "prior_workspace_revision": "277dfa1e6fffbdd3875d5d265ce68b9046ec6ed4c5447e697573a7fee1d33930",
+              "project_id": "01a2364b-5ed4-7e42-8009-a2b873a3f914",
+              "status": "refreshed",
+              "ticket_sha256": "590e53122bbbcdff76f75edec86e7e59ecd1934ba92838eabea976fa8819db7c"
+            },
+            "workspace_mutated": true
+          },
+          "reconciled_after_publication": false,
+          "recovery": null,
+          "replayed": false,
+          "replayed_prefix_bytes_removed": 0,
+          "workspace_mutated": true
+        },
+        "replace_target": "finish publishes only this draft's target after captured-preimage checks; read drafts with file.read(write_id) and published files with file.read(path)",
+        "status": "committed",
+        "tail": null,
+        "total_lines": 1,
+        "workspace_mutated": true,
+        "write_id": "01a2364c-317b-7d10-af9d-4f76bf658deb"
+      },
+      {
+        "choices": [],
+        "content_lines": 1,
+        "content_sha256": "759ad887b680f4fc19eda82971fa11e03f91e1d94afeb05a07da7882736ad3b6",
+        "duplicates": [],
+        "inspected_existing": null,
+        "next_offset": 13,
+        "patch_instruction": "Previous read ranges may refer to the old version. file.patch uses the current file; read again if you need updated line numbers.",
+        "path": "native-second.txt",
+        "previous_read_ranges_stale": true,
+        "publication": {
+          "appended_bytes": 0,
+          "draft": {
+            "accepted_bytes": 13,
+            "append_count": 1,
+            "base_workspace_revision": "31ac7418ad06682f13fc2446ee6073a1530266cba7153b00df090211462e4fc9",
+            "content_sha256": "759ad887b680f4fc19eda82971fa11e03f91e1d94afeb05a07da7882736ad3b6",
+            "created_at_ms": 1796207292693,
+            "created_by_action_id": "01a2364c-312f-73ad-8fd9-0a912fe3495d",
+            "draft_id": "01a2364c-31b5-7603-bea0-c91d2c073bcd",
+            "path": "native-second.txt",
+            "preimage_sha256": null,
+            "status": "committed",
+            "task_id": "01a2364b-5ed4-7e42-8009-a28875cda78e",
+            "updated_at_ms": 1796207292693,
+            "updated_by_action_id": "01a2364c-312f-7c69-87f0-c5930c828e9f",
+            "version": 3
+          },
+          "file_receipt": {
+            "bytes": 13,
+            "created": true,
+            "operation_id": "01a2364c-312f-7c69-87f0-c5930c828e9f",
+            "path": "native-second.txt",
+            "previous_sha256": null,
+            "sha256": "759ad887b680f4fc19eda82971fa11e03f91e1d94afeb05a07da7882736ad3b6"
+          },
+          "project_refresh": {
+            "changed_paths": [],
+            "created_paths": [
+              "native-second.txt"
+            ],
+            "current_manifest_sha256": "7d01801d8516764e40a1a6f714895cd9b130258c2df5d626ef5b2668b51b0cad",
+            "current_snapshot_sha256": "064e13defd2252f16792e62677093b3f298e91ef532319c226b706363e688bd3",
+            "current_workspace_revision": "550af99df0f61b80f537ac97cdf403be493136a9d856aa9d5321887b07de39c2",
+            "deleted_paths": [],
+            "project_context_current": true,
+            "reconciled_after_interruption": false,
+            "refresh_error": null,
+            "settled_at": "cumulative-action-ms:1796207292693",
+            "ticket": {
+              "action_id": "01a2364c-312f-7c69-87f0-c5930c828e9f",
+              "path": "native-second.txt",
+              "prepared_at": "cumulative-action-ms:1796207292693",
+              "prior_path_bytes": null,
+              "prior_path_sha256": null,
+              "prior_snapshot_sha256": "3b9d3545986b82aa8963949a694eafb3f0b7156a6445f933319310c79d124e42",
+              "prior_workspace_revision": "31ac7418ad06682f13fc2446ee6073a1530266cba7153b00df090211462e4fc9",
+              "project_id": "01a2364b-5ed4-7e42-8009-a2b873a3f914",
+              "status": "refreshed",
+              "ticket_sha256": "f00b899188c6e71fafad3899185dbf3e74a8036e7411ac4bb4472c1defc470ac"
+            },
+            "workspace_mutated": true
+          },
+          "reconciled_after_publication": false,
+          "recovery": null,
+          "replayed": false,
+          "replayed_prefix_bytes_removed": 0,
+          "workspace_mutated": true
+        },
+        "replace_target": "finish publishes only this draft's target after captured-preimage checks; read drafts with file.read(write_id) and published files with file.read(path)",
+        "status": "committed",
+        "tail": null,
+        "total_lines": 1,
+        "workspace_mutated": true,
+        "write_id": "01a2364c-31b5-7603-bea0-c91d2c073bcd"
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+.prompt-queue { margin: 0 0 8px; border: 1px solid var(--border, #293442); border-radius: 10px; background: #101722; padding: 9px 12px; }
+.prompt-queue[hidden], .prompt-queue [hidden], #queue-message[hidden] { display: none; }
+.queue-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 7px; font-size: 12px; }
+.queue-heading > span { display: inline-flex; align-items: center; gap: 7px; color: #ffc27e; }
+.queue-heading small, .queue-content small { color: #9caec4; font-size: 11px; }
+.queue-heading svg, .queue-icon-button svg, #queue-message svg { width: 16px; height: 16px; flex: none; }
+#send-message, #queue-message { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+#send-message[hidden] { display: none; }
+.queue-list { list-style: none; margin: 0; padding: 0; max-height: 165px; overflow-y: auto; overscroll-behavior: contain; }
+.queue-row { display: flex; align-items: start; gap: 8px; padding: 7px 0; border-top: 1px solid #273243; }
+.queue-number { color: #91a5bd; font: 11px monospace; padding-top: 3px; min-width: 14px; }
+.queue-content { flex: 1; min-width: 0; }
+.queue-content p { margin: 0; font-size: 12px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; white-space: pre-wrap; }
+.queue-content textarea { box-sizing: border-box; width: 100%; resize: vertical; min-height: 64px; color: #eef3fa; background: #090d12; border: 1px solid #41526b; border-radius: 5px; padding: 7px; font: inherit; }
+.queue-editor-actions { display: flex; gap: 6px; margin-top: 5px; }
+.queue-icon-button { display: grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 5px; border: 1px solid transparent; border-radius: 5px; color: #a6b6cb; background: transparent; cursor: pointer; }
+.queue-icon-button:hover, .queue-icon-button:focus-visible { color: #ffb25e; background: #1b2738; border-color: #805633; }
+.queue-local-error, .queue-dispatch-error { font-size: 12px; color: #ffb5a8; margin: 7px 0 0; overflow-wrap: anywhere; }
+.queue-icon-button:disabled { opacity: .4; cursor: wait; }
+@media (max-width: 680px) { .queue-heading { align-items: start; flex-direction: column; gap: 3px; } }

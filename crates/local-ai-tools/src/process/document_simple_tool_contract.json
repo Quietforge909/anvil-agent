@@ -1,0 +1,413 @@
+[
+  {
+    "name": "document.create",
+    "title": "Create editable document",
+    "description": "Create an editable DOCX from path, title and sections. Missing parent folders are created automatically. Section title is required; paragraphs and bullets default to empty arrays. Optional style overrides built-in colours/font; accent colours section headings. Extension selects format. Existing files require their exact expected_sha256; omission creates only a new file.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "properties": {
+              "paragraphs": {
+                "type": "array",
+                "maxItems": 512,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4096
+                }
+              },
+              "bullets": {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                }
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              }
+            },
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "style": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "body": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "font": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "expected_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "title",
+        "sections"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 2
+        },
+        "spec_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "output_path": {
+          "type": "string"
+        },
+        "format": {
+          "const": "docx"
+        },
+        "section_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "libreoffice_version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "spec_version",
+        "output_path",
+        "format",
+        "section_count",
+        "bytes",
+        "sha256",
+        "libreoffice_version"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "artifact.render",
+    "title": "Render every Office page",
+    "description": "Render an existing Office path to PDF and every PNG page. Format and page count are discovered. output_directory defaults to PATH_STEM-render beside the input. Missing parent folders are created automatically; an existing empty destination is accepted, while nonempty destinations are never overwritten. Omitted expected_sha256 is bound durably to the current file before execution; supplied hashes remain exact preconditions.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "output_directory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "expected_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "expected_page_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 2
+        },
+        "spec_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "input_path": {
+          "type": "string"
+        },
+        "format": {
+          "enum": [
+            "docx",
+            "pptx",
+            "odp"
+          ]
+        },
+        "artifact_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "output_directory": {
+          "type": "string"
+        },
+        "page_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "manifest_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pdf_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "pdf_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "libreoffice_version": {
+          "type": "string"
+        },
+        "renderer_version": {
+          "type": "string"
+        },
+        "renderer_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "version",
+        "spec_version",
+        "input_path",
+        "format",
+        "artifact_sha256",
+        "output_directory",
+        "page_count",
+        "manifest_sha256",
+        "manifest_bytes",
+        "pdf_sha256",
+        "pdf_bytes",
+        "libreoffice_version",
+        "renderer_version",
+        "renderer_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "presentation.create",
+    "title": "Create editable presentation",
+    "description": "Create editable PPTX/ODP from path, title and slides. Missing parent folders are created automatically. Slide title is required; subtitle and bullets may be omitted. Optional style uses title/accent/body colours, font and slide background. Extension selects format. Existing files require their exact expected_sha256.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "slides": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "subtitle": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 1024
+              },
+              "bullets": {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2048
+                }
+              }
+            },
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "style": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "body": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            },
+            "font": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "background": {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "expected_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "title",
+        "slides"
+      ],
+      "additionalProperties": false
+    },
+    "outputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 2
+        },
+        "spec_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "output_path": {
+          "type": "string"
+        },
+        "format": {
+          "enum": [
+            "pptx",
+            "odp"
+          ]
+        },
+        "slide_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "libreoffice_version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "spec_version",
+        "output_path",
+        "format",
+        "slide_count",
+        "bytes",
+        "sha256",
+        "libreoffice_version"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "openWorldHint": false
+    }
+  }
+]

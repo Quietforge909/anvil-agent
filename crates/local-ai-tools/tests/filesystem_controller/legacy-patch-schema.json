@@ -1,0 +1,40 @@
+{
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string", "minLength": 1, "maxLength": 4096},
+                    "hunks": {
+                        "type": "array", "minItems": 1, "maxItems": 32,
+                        "description": "Each hunk must match uniquely: exact lines first, then trailing- or surrounding-whitespace-tolerant matching.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "context_before": {
+                                    "type": "array", "maxItems": 16,
+                                    "items": {"type": "string", "maxLength": 16384},
+                                    "description": "Optional complete unchanged lines immediately before old_lines, nearest line last. An item may contain an LF- or CRLF-delimited block."
+                                },
+                                "old_lines": {
+                                    "type": "array", "maxItems": 128,
+                                    "items": {"type": "string", "maxLength": 16384},
+                                    "description": "Complete current lines to replace. An item may contain an LF- or CRLF-delimited block. May be empty only for an insertion anchored by context_before or context_after."
+                                },
+                                "new_lines": {
+                                    "type": "array", "maxItems": 128,
+                                    "items": {"type": "string", "maxLength": 16384},
+                                    "description": "Complete replacement lines. An item may contain an LF- or CRLF-delimited block. Use an empty array to delete old_lines."
+                                },
+                                "context_after": {
+                                    "type": "array", "maxItems": 16,
+                                    "items": {"type": "string", "maxLength": 16384},
+                                    "description": "Optional complete unchanged lines immediately after old_lines, nearest line first. An item may contain an LF- or CRLF-delimited block."
+                                }
+                            },
+                            "required": ["old_lines", "new_lines"],
+                            "additionalProperties": false
+                        }
+                    }
+                },
+                "required": ["path", "hunks"],
+                "additionalProperties": false
+}

@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Local AI</title>
+  <link rel="icon" type="image/png">
+  <link rel="stylesheet" href="desktop.css">
+  <link rel="stylesheet" href="desktop-polish.css">
+  <link rel="stylesheet" href="settings-theme.css">
+  <link rel="stylesheet" href="chat-media.css">
+  <link rel="stylesheet" href="ai-browser.css">
+  <link rel="stylesheet" href="prompt-queue.css">
+  <link rel="stylesheet" href="workspace-theme.css">
+  <link rel="stylesheet" href="team-office.css">
+  <link rel="stylesheet" href="pixel-icons.css">
+  <link rel="stylesheet" href="storage-management.css">
+  <link rel="stylesheet" href="devices.css">
+  <link rel="stylesheet" href="workspace-v2.css">
+  <link rel="stylesheet" href="local-models.css">
+  <script src="project-storage.js" defer></script>
+  <script src="device-session.js" defer></script>
+  <script src="pixel-icons.js" defer></script>
+  <script src="desktop.js" defer></script>
+  <script src="vendor/marked-18.2.1.js" defer></script>
+  <script src="vendor/purify-3.4.18.js" defer></script>
+  <script src="vendor/katex-0.19.1.js" defer></script>
+  <script src="message-format.js" defer></script>
+  <script src="chat-media.js" defer></script>
+  <script src="chat-work.js" defer></script>
+  <script src="chat-history.js" defer></script>
+  <script src="chat-stream.js" defer></script>
+  <script src="hardware-monitor.js" defer></script>
+  <script src="local-models.js" defer></script>
+  <script src="chat-attachments.js" defer></script>
+  <script src="prompt-queue.js" defer></script>
+  <script src="connector.js" defer></script>
+  <script src="composer-controls.js" defer></script>
+  <script src="connections-manager.js" defer></script>
+  <script src="agents.js" defer></script>
+  <script src="team-office.js" defer></script>
+  <script src="scheduled-tasks.js" defer></script>
+  <script src="memory-sync.js" defer></script>
+  <script src="client-state.js" defer></script>
+  <script src="ai-browser.js" defer></script>
+  <script src="storage-management.js" defer></script>
+  <script src="devices.js" defer></script>
+  <script src="provider-keys.js" defer></script>
+  <script src="workspace-v2.js" defer></script>
+</head>
+<body>
+  <header class="app-bar">
+    <button type="button" class="mobile-project-toggle button quiet" id="mobile-project-toggle" aria-label="Projects and chats" aria-controls="workspace-sidebar" aria-expanded="false"><span data-pixel-icon="list"></span></button>
+    <span class="app-brand" id="toolbar-mascot" aria-label="Local AI"><span class="schedule-mascot-badge" id="schedule-mascot-badge" hidden></span></span>
+    <nav class="tabs" aria-label="Desktop views" role="tablist">
+      <button type="button" id="main-tab" role="tab" aria-selected="true" aria-controls="main-view">Main</button>
+      <button type="button" id="agents-tab" role="tab" aria-selected="false" aria-controls="agents-view" tabindex="-1">Agents</button>
+      <button type="button" id="hardware-tab" role="tab" aria-selected="false" aria-controls="hardware-view" tabindex="-1">Hardware</button>
+    </nav>
+    <span class="preview-status" id="desktop-connection"><span></span><span id="desktop-connection-label">UI preview</span></span>
+  </header>
+
+  <section id="agents-view" role="tabpanel" aria-labelledby="agents-tab" hidden>
+    <header class="team-bar">
+      <div class="team-title"><span id="team-brand" aria-hidden="true"></span><div><h1>Signals HQ</h1><p id="team-subtitle"></p></div></div>
+      <label class="sr-only" for="team-session">Team session</label><select id="team-session" class="button quiet"><option value="">Choose a session</option></select>
+      <button id="team-new" class="button quiet" type="button">New team</button>
+      <button id="team-manage" class="button quiet" type="button" disabled>Participants</button>
+      <button id="team-organize" class="button quiet" type="button" disabled>HQ & assignments</button>
+      <details class="team-menu"><summary class="button quiet" aria-label="Session actions">•••</summary><div><button id="team-pause" class="button quiet" type="button">Pause session</button><button id="team-end" class="button quiet" type="button">End session</button><button id="team-remove" class="button quiet" type="button">Remove session…</button></div></details>
+    </header>
+    <p id="team-status" class="team-status" role="status">Connect your Desktop to open team sessions.</p>
+    <div class="team-overview" aria-label="Team overview"><span class="studio-label">BASE STATUS</span><span><i class="studio-light" data-state="working"></i><strong id="studio-working">0</strong> working</span><span><i class="studio-light" data-state="waiting"></i><strong id="studio-waiting">0</strong> waiting / ready</span><span><i class="studio-light" data-state="offline"></i><strong id="studio-offline">0</strong> paused / off</span><span class="studio-project" id="studio-project">No team selected</span></div>
+    <nav class="team-mobile-nav" aria-label="Team panes"><button type="button" data-pane="office" aria-pressed="true">Office</button><button type="button" data-pane="owner" aria-pressed="false">Conversation</button><button type="button" data-pane="work" aria-pressed="false">Work & messages</button></nav>
+    <div class="team-layout" data-pane="office">
+      <section class="team-owner team-pane" aria-label="Owner conversation">
+        <header class="team-pane-head"><h2>Conversation</h2><span class="team-eyebrow">OWNER</span></header>
+        <div id="team-conversation" class="team-scroll" tabindex="0" aria-label="Addressed owner messages"><p class="team-empty">Choose a team to see its conversation.</p></div>
+        <form id="team-composer" class="team-composer">
+          <fieldset id="team-recipients"><legend>Send to</legend></fieldset>
+          <label class="sr-only" for="team-draft">Message selected agents</label><textarea id="team-draft" rows="3" maxlength="29000" placeholder="Plan, ask, or give the next task…"></textarea>
+          <div class="team-send-row"><span>Selected agents only</span><button class="button primary" id="team-send" type="submit" disabled>Queue message</button></div>
+        </form>
+      </section>
+      <div class="team-divider" data-resize="owner" role="separator" aria-label="Resize conversation" aria-orientation="vertical" tabindex="0"></div>
+      <section class="team-center team-pane" aria-label="Agent office">
+        <header class="team-office-tools"><div class="team-mode" hidden><button type="button" id="team-office-mode" aria-pressed="false" hidden>Office</button><button type="button" id="team-list-mode" aria-pressed="true">Roster</button></div><label class="sr-only" for="team-search">Find an agent</label><input id="team-search" type="search" placeholder="Find an agent…"><select id="team-category" aria-label="Department"><option value="all">All departments</option><option value="hq">HQ · Managers</option><option value="signals">Signals</option><option value="cyber">Cyber</option><option value="research">Research</option><option value="engineering">Engineering</option></select><select id="team-filter" aria-label="Group agents"><option value="all">Everyone</option><option value="manager">Managers</option><option value="worker">Workers</option><option value="local">This PC</option><option value="pod">Pods</option></select></header>
+        <div class="hq-project-bar" hidden><label for="hq-project">Project</label><select id="hq-project"></select><button id="hq-fit" class="button quiet" type="button">Fit floor</button></div>
+        <nav id="studio-rooms" class="studio-rooms" aria-label="Office rooms" hidden></nav>
+        <div class="team-office-wrap" id="team-office-wrap" tabindex="0" aria-label="Team workspace" hidden><div id="hq-floor" class="hq-floor" aria-label="Team roster floor"></div></div>
+        <div class="team-office-footer" hidden><span id="team-count">0 agents</span><div><button id="team-zoom-out" class="button quiet" type="button" aria-label="Zoom out">−</button><output id="team-zoom">Fit floor</output><button id="team-zoom-in" class="button quiet" type="button" aria-label="Zoom in">+</button></div><span class="team-map-key"><i></i> Selected desk</span></div>
+        <div id="team-roster" class="team-roster team-scroll" aria-label="Select an agent"></div>
+      </section>
+      <div class="team-divider" data-resize="work" role="separator" aria-label="Resize work panel" aria-orientation="vertical" tabindex="0"></div>
+      <aside class="team-right team-pane" aria-label="Team work and communications">
+        <section class="team-work"><header class="team-pane-head"><h2>Live work</h2><span id="team-work-count" class="team-eyebrow"></span></header><div id="team-work-cards" class="team-scroll" tabindex="0"><p class="team-empty">Actual activity from your selected agents.</p></div></section>
+        <section class="team-communications"><header class="team-pane-head"><h2>Communication</h2><span class="team-eyebrow">ADDRESSED</span></header><div id="team-communications" class="team-scroll" tabindex="0"><p class="team-empty">Messages stay with this session.</p></div><button id="team-older-communications" class="button quiet" type="button" hidden>Load earlier messages</button></section>
+      </aside>
+    </div>
+    <dialog id="team-dialog" class="connection-dialog" aria-labelledby="team-dialog-title"></dialog>
+  </section>
+  <main id="main-view" role="tabpanel" aria-labelledby="main-tab">
+    <aside id="workspace-sidebar" class="sidebar" aria-label="Projects and chat sessions" tabindex="0">
+      <button class="new-chat" type="button" id="new-chat"><span class="plus" aria-hidden="true">+</span> New chat</button>
+      <div class="project-heading">
+        <span class="sidebar-heading">Projects</span>
+        <button class="button quiet new-project" type="button" id="new-project" aria-label="New project" title="New project"><span class="plus" aria-hidden="true">+</span></button>
+      </div>
+      <nav class="project-list" id="project-list" aria-label="Projects"></nav>
+      <button class="nav-row schedule-nav" type="button" id="open-schedules" aria-controls="schedule-page">
+        <span class="icon calendar" aria-hidden="true"></span> Scheduled Tasks
+      </button>
+      <div class="chat-list-heading">
+        <span class="sidebar-heading" id="recent-heading">Chats</span>
+        <button class="button quiet chat-select-button" type="button" id="select-chats" aria-pressed="false" aria-label="Select chats">Select</button>
+      </div>
+      <div class="chat-select-actions" id="chat-select-actions" hidden>
+        <label><input type="checkbox" id="select-all-chats"> Select all</label>
+        <button class="button quiet" type="button" id="continue-selected-agents" disabled>Continue in Agents</button>
+        <button class="button danger quiet" type="button" id="delete-selected-chats" disabled>Delete</button>
+      </div>
+      <nav class="project-list recent-chats" id="recent-chats" aria-labelledby="recent-heading"></nav>
+      <button class="nav-row settings-nav" type="button" id="open-settings" aria-controls="settings-page">
+        <span class="settings-icon" aria-hidden="true">⚙</span> Settings
+      </button>
+    </aside>
+
+    <div class="main-content">
+      <section id="chat-page" aria-label="Chat">
+        <div class="chat-area">
+          <div class="section-bar">
+            <div class="chat-heading">
+              <h1 id="chat-title">General</h1>
+              <p id="chat-folder" class="muted" hidden><span class="icon folder" aria-hidden="true"></span> <span id="chat-folder-name"></span></p>
+              <div id="run-tracker" class="chat-run-status" hidden>
+                <span id="run-tracker-icon"></span>
+                <span id="run-tracker-clock"></span>
+                <span id="run-tracker-title" role="status"></span>
+              </div>
+            </div>
+            <button class="button quiet" type="button" id="show-work" aria-controls="work-panel" aria-expanded="false" hidden>Show Work</button>
+          </div>
+          <div class="chat-thread" id="chat-thread">
+            <nav class="chat-timeline" id="chat-timeline" aria-label="Conversation timeline" hidden></nav>
+            <div class="timeline-preview" id="timeline-preview" aria-hidden="true" hidden></div>
+            <div class="chat-scroll" id="chat-scroll" role="region" aria-label="Chat messages" tabindex="0">
+              <div class="chat-body">
+                <button class="history-page button quiet" id="load-older-messages" type="button" hidden>Load older messages</button>
+                <div class="connected-chat" id="connected-chat" aria-label="Conversation" hidden></div>
+                <button class="history-page button quiet" id="load-newer-messages" type="button" hidden>Load newer messages</button>
+                <article class="message assistant-copy live-reply" id="live-reply" aria-hidden="true" hidden><span id="live-reply-text"></span><span class="typing-caret"></span></article>
+                <details class="live-work-stream" id="live-work-stream" hidden>
+                  <summary><span id="live-work-title">Live work</span><span class="live-work-state" id="live-work-state"></span></summary>
+                  <pre id="live-work-text" tabindex="0" aria-label="Live generated work"></pre>
+                </details>
+                <div class="chat-progress" id="chat-progress" role="status" hidden>
+                  <span class="chat-progress-keys" aria-hidden="true"><span></span><span></span><span></span></span>
+                  <span id="chat-progress-label"></span>
+                </div>
+                <div class="example-chat" id="example-chat">
+                  <p class="message user-message">Summarize the project layout and recent changes.</p>
+                  <div class="assistant-message">
+                    <div>
+                      <p>I’ll inspect the workspace files and outline what changed.</p>
+                      <div class="activity-inline"><span class="status-ring" aria-hidden="true"></span> Scanning workspace files</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="empty-chat" id="empty-chat" hidden>
+                  <h2>What are we working on?</h2>
+                </div>
+              </div>
+            </div>
+            <button class="jump-latest button" id="jump-to-latest" type="button" hidden>Jump to latest <span aria-hidden="true">↓</span></button>
+            <p class="history-status" id="chat-history-status" role="status" hidden></p>
+          </div>
+          <div class="composer-area">
+            <section id="prompt-queue" class="prompt-queue" aria-label="Queued prompts" hidden></section>
+            <form class="composer" id="message-form">
+              <ul id="attachment-tray" class="attachment-tray" aria-label="Attachments" hidden></ul>
+              <p id="attachment-status" class="attachment-status" role="status"></p>
+              <input id="attachment-picker" type="file" multiple hidden>
+              <label class="sr-only" for="chat-draft">Message draft</label>
+              <textarea id="chat-draft" rows="2" placeholder="Ask anything…"></textarea>
+              <div class="composer-actions">
+                <button id="add-attachment" class="button quiet add-attachment" type="button" aria-label="Add attachments" title="Add attachments" hidden>
+                  <span class="attachment-mark" aria-hidden="true"></span><span>Add files</span>
+                </button>
+                <label class="sr-only" for="thinking-effort">Thinking effort</label>
+                <select id="thinking-effort" class="button quiet" title="Default thinking effort">
+                  <option value="medium">Medium · 20%</option>
+                  <option value="high">High · 30%</option>
+                  <option value="xhigh" selected>Max · 50%</option>
+                </select>
+                <button class="button quiet" type="button" id="schedule-from-chat"><span class="icon calendar" aria-hidden="true"></span> Schedule</button>
+                <input id="create-durable-goal" type="checkbox" hidden>
+                <button id="goal-option" class="button quiet" type="button" aria-label="Durable goal" title="Durable goal" hidden></button>
+                <button class="button quiet" type="button" id="resume-task" hidden>Resume task</button>
+                <button class="button danger" type="button" id="stop-task" hidden>Stop</button>
+                <button class="button quiet" type="submit" id="queue-message" hidden>Queue</button>
+                <button class="button primary" type="submit" id="send-message" disabled aria-describedby="connector-status">Send</button>
+              </div>
+            </form>
+            <p class="composer-status" id="connector-status">Controller disconnected · Drafts stay on this PC</p>
+            <details class="composer-metrics" id="composer-metrics" hidden>
+              <summary><span id="live-prefill-speed"></span><span id="live-speed"></span><span id="live-token-total"></span><span id="live-cache-reuse"></span></summary>
+              <dl id="live-token-details"></dl>
+            </details>
+          </div>
+        </div>
+
+        <div id="work-divider" class="work-divider" role="separator" aria-label="Resize Work panel" aria-orientation="vertical" aria-controls="work-panel" aria-valuemin="240" aria-valuemax="540" aria-valuenow="360" aria-valuetext="360 pixels" tabindex="0"></div>
+        <aside class="work-panel" id="work-panel" aria-labelledby="work-title">
+          <div class="section-bar">
+            <h2 id="work-title">Work</h2>
+            <button class="button quiet debug-thinking-toggle" type="button" id="debug-thinking-toggle" aria-controls="debug-thinking-panel" aria-pressed="false" title="Temporarily show the local model's streamed thinking">Debug thinking</button>
+            <button class="button icon-button quiet" type="button" id="hide-work" aria-controls="work-panel" aria-expanded="true" aria-label="Collapse Work panel">›</button>
+          </div>
+          <div class="work-tabs" role="tablist" aria-label="Work views">
+            <button type="button" id="activity-tab" role="tab" aria-selected="true" aria-controls="activity-view">Activity</button>
+            <button type="button" id="ai-browser-tab" role="tab" aria-selected="false" aria-controls="ai-browser-view" tabindex="-1">AI Browser</button>
+            <button type="button" id="chat-files-tab" role="tab" aria-selected="false" aria-controls="chat-files-view" tabindex="-1">Files</button>
+          </div>
+          <div class="work-content" id="activity-view" role="tabpanel" aria-labelledby="activity-tab" tabindex="0">
+            <div class="office" id="work-mascot" role="status" aria-label="Workspace activity">
+              <canvas id="office-stage" width="836" height="470" aria-hidden="true"></canvas>
+              <span class="mascot-frame" data-motion="idle" aria-hidden="true">
+                <span class="office-part office-face"></span>
+                <span class="office-part office-hands"></span>
+                <span class="office-part office-screen"></span>
+                <span class="office-monitor"><i></i><i></i><i></i><i></i></span>
+                <span class="office-desk-cards"><i></i><i></i></span>
+                <span class="office-thought"><span></span><span></span><span></span></span>
+              </span>
+            </div>
+            <div id="connected-work" hidden>
+              <details class="compaction-receipt" id="compaction-receipt" hidden><summary id="compaction-receipt-title">Context saved</summary><p>The platform confirmed publication of this context revision.</p></details>
+              <section class="debug-thinking-panel" id="debug-thinking-panel" aria-labelledby="debug-thinking-title" hidden>
+                <div class="debug-thinking-heading">
+                  <h3 id="debug-thinking-title">Debug thinking</h3>
+                  <span class="muted" id="debug-thinking-status">Temporary · not chat history</span>
+                </div>
+                <pre id="debug-thinking-text" tabindex="0" aria-label="Live model thinking"></pre>
+              </section>
+              <p class="work-status" id="work-state" role="status">Idle</p>
+              <p class="form-error work-error" id="work-error" role="alert" hidden></p>
+              <ol class="activity-list" id="live-work-activity" aria-label="Task activity"></ol>
+            </div>
+            <div id="example-work">
+              <p class="work-status">Scanning workspace files</p>
+              <ol class="activity-list" aria-label="Example work activity">
+                <li><span class="activity-symbol" aria-hidden="true">✓</span> Indexed workspace files</li>
+                <li><span class="status-ring" aria-hidden="true"></span> Reviewing recent changes</li>
+              </ol>
+            </div>
+            <p class="muted" id="idle-work" hidden>No task running</p>
+          </div>
+          <div class="work-content" id="ai-browser-view" role="tabpanel" aria-labelledby="ai-browser-tab" tabindex="0" hidden>
+            <div class="ai-browser-toolbar">
+              <select id="ai-browser-sessions" aria-label="Recorded browser session" disabled></select>
+              <button class="button quiet icon-button" id="ai-browser-refresh" type="button" title="Refresh saved browser evidence" aria-label="Refresh saved browser evidence"><svg class="ai-browser-refresh-glyph" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1h7v2h2V1h2v6H9V5h3V4h-2V3H5v1H3v6h2v2h5v-1h2V9h2v3h-2v2H4v-2H2v-2H1V4h1V2h2z"/></svg></button>
+            </div>
+            <section class="ai-browser-page" aria-label="Retained browser evidence">
+              <h3 id="ai-browser-title">Agent browser</h3>
+              <p class="ai-browser-location" id="ai-browser-url"></p>
+              <p class="ai-browser-meta" id="ai-browser-state"></p>
+              <p class="ai-browser-note" id="ai-browser-status" role="status">Select a connected native chat.</p>
+              <select id="ai-browser-captures" aria-label="Recorded screenshot" disabled></select>
+              <img class="ai-browser-frame" id="ai-browser-frame" alt="Retained browser capture" decoding="async" hidden>
+              <p class="ai-browser-note" id="ai-browser-capture-note">Recorded frames, not live video.</p>
+            </section>
+            <button class="button quiet" id="ai-browser-older" type="button" hidden>Load earlier browser activity</button>
+          </div>
+          <div class="work-content" id="chat-files-view" role="tabpanel" aria-labelledby="chat-files-tab" tabindex="0" hidden>
+            <p class="muted" id="chat-files-empty">No attachments or generated files in this chat.</p>
+            <ul class="chat-files" id="chat-files-list" aria-label="Generated files"></ul>
+            <button class="button quiet" type="button" id="download-chat" hidden>Download transcript</button>
+            <p class="muted file-download-status" id="file-download-status" role="status"></p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="schedule-page" id="schedule-page" aria-labelledby="schedule-title" hidden>
+        <div class="schedule-overview">
+          <div class="page-heading">
+            <h1 id="schedule-title" tabindex="-1">Scheduled Tasks</h1>
+            <button class="button primary" type="button" id="new-schedule" disabled>+ New schedule</button>
+          </div>
+          <p id="schedule-status" class="muted" role="status"></p>
+          <ul class="schedule-list" id="schedule-list" aria-label="Saved schedules"></ul>
+          <p class="muted" id="schedule-empty" hidden>No schedules yet.</p>
+          <div id="schedule-drafts" class="schedule-drafts" hidden></div>
+        </div>
+        <aside id="schedule-editor" class="schedule-editor" aria-labelledby="edit-schedule-title" hidden>
+          <form id="schedule-form">
+            <div class="page-heading">
+              <h2 id="edit-schedule-title">New schedule</h2>
+              <button class="button icon-button quiet" type="button" id="close-schedule" aria-label="Close schedule editor">×</button>
+            </div>
+            <label>Task name
+              <input name="name" maxlength="80" required>
+            </label>
+            <label>Project
+              <select name="project" required>
+                <option value="">Choose a project</option>
+                <option value="General">General</option>
+              </select>
+              <small id="schedule-project-note" class="muted"></small>
+            </label>
+            <label>Repeat
+              <select name="trigger">
+                <option value="once">One time</option>
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+              </select>
+            </label>
+            <div class="form-grid" id="schedule-clock">
+              <label id="schedule-date">Date <input name="date" type="date"></label>
+              <label id="schedule-weekday" hidden>Day
+                <select name="weekday">
+                  <option value="0">Monday</option><option value="1">Tuesday</option>
+                  <option value="2">Wednesday</option><option value="3">Thursday</option>
+                  <option value="4">Friday</option><option value="5">Saturday</option>
+                  <option value="6">Sunday</option>
+                </select>
+              </label>
+              <label id="daily-time">Time <input name="time" type="time" required></label>
+            </div>
+            <label id="schedule-timezone">Timezone
+              <input name="timezone" list="schedule-timezones" maxlength="80" required>
+            </label>
+            <datalist id="schedule-timezones">
+              <option value="America/Phoenix">Arizona</option><option value="America/New_York">Eastern</option>
+              <option value="America/Chicago">Central</option><option value="America/Denver">Mountain</option>
+              <option value="America/Los_Angeles">Pacific</option><option value="UTC">UTC</option>
+            </datalist>
+            <label>Task instructions
+              <textarea name="prompt" rows="4" maxlength="8000" required></textarea>
+            </label>
+            <label>If missed
+              <select name="missed">
+                <option value="skip">Skip this run</option>
+                <option value="catch-up">Catch up once</option>
+              </select>
+            </label>
+            <p id="schedule-save-error" class="muted" role="alert"></p>
+            <button class="button primary schedule-save" type="submit">Save schedule</button>
+          </form>
+        </aside>
+      </section>
+
+      <section class="settings-page" id="settings-page" aria-labelledby="settings-title" hidden>
+        <div class="page-heading">
+          <div>
+            <button type="button" class="settings-back" id="settings-back">← Back to chat</button>
+            <h1 id="settings-title" tabindex="-1">Settings</h1>
+          </div>
+        </div>
+        <div class="settings-tabs" role="tablist" aria-label="Settings sections" aria-orientation="vertical">
+          <button id="settings-general-tab" type="button" role="tab" aria-controls="settings-general-panel" aria-selected="true"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges" class="settings-pixel-icon"><path fill="currentColor" fill-rule="evenodd" stroke="none" d="M1 3h3V1h2v2h9v2H6v2H4V5H1zM1 8h9V6h2v2h3v2h-3v2h-2v-2H1zM1 13h4v-2h2v2h8v2H7v1H5v-1H1z"/></svg><span>General</span></button>
+          <button id="settings-projects-tab" type="button" role="tab" aria-controls="settings-projects-panel" aria-selected="false" tabindex="-1"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges" class="settings-pixel-icon"><path fill="currentColor" fill-rule="evenodd" stroke="none" d="M1 3h5l2 2h7v9H1zM2 6v7h12V6H7L5 4H2z"/></svg><span>Projects</span></button>
+          <button id="settings-memory-tab" type="button" role="tab" aria-controls="settings-memory-panel" aria-selected="false" tabindex="-1"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges" class="settings-pixel-icon"><path fill="currentColor" fill-rule="evenodd" stroke="none" d="M3 1h10v2h2v3h-2V4H3v2H1V3h2zM1 7h2v2h10V7h2v4h-2v2H3v-2H1zM1 12h2v2h10v-2h2v3h-2v1H3v-1H1z"/></svg><span>Memory</span></button>
+          <button id="settings-connector-tab" type="button" role="tab" aria-controls="settings-connector-panel" aria-selected="false" tabindex="-1"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges" class="settings-pixel-icon"><path fill="currentColor" fill-rule="evenodd" stroke="none" d="M1 1h5v5H4v2h8V6h-2V1h5v5h-2v3H9v2h2v5H6v-5h2V9H3V6H1zM2 2v3h3V2zM11 2v3h3V2zM7 12v3h3v-3z"/></svg><span>Connectors</span></button>
+          <button id="settings-skills-tab" type="button" role="tab" aria-controls="settings-skills-panel" aria-selected="false" tabindex="-1"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges" class="settings-pixel-icon"><path fill="currentColor" fill-rule="evenodd" stroke="none" d="M1 2h6l1 1 1-1h6v12H9l-1 1-1-1H1zM2 3v10h5V4H6V3zM9 4v9h5V3h-4v1zM3 6h3v1H3zM10 6h3v1h-3zM3 9h3v1H3zM10 9h3v1h-3z"/></svg><span>Skills</span></button>
+          <button id="settings-devices-tab" type="button" role="tab" aria-controls="settings-devices-panel" aria-selected="false" tabindex="-1"><span data-pixel-icon="pair" aria-hidden="true"></span><span>Devices</span></button>
+          <button id="settings-api-keys-tab" type="button" role="tab" aria-controls="settings-api-keys-panel" aria-selected="false" tabindex="-1"><span data-pixel-icon="connection" aria-hidden="true"></span><span>API keys</span></button>
+          <button id="settings-storage-tab" type="button" role="tab" aria-controls="settings-storage-panel" aria-selected="false" tabindex="-1"><span data-pixel-icon="storage" aria-hidden="true"></span><span>Storage</span></button>
+          <button id="settings-information-tab" type="button" role="tab" aria-controls="settings-information-panel" aria-selected="false" tabindex="-1"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" shape-rendering="crispEdges" class="settings-pixel-icon"><path fill="currentColor" fill-rule="evenodd" stroke="none" d="M4 1h8v1h2v2h1v8h-1v2h-2v1H4v-1H2v-2H1V4h1V2h2zM4 3H3v1H2v8h1v1h1v1h8v-1h1v-1h1V4h-1V3h-1V2H4zM7 4h2v2H7zM6 7h3v5h-2V8H6z"/></svg><span>Information</span></button>
+        </div>
+
+        <div id="settings-devices-panel" role="tabpanel" aria-labelledby="settings-devices-tab" hidden></div>
+        <div id="settings-storage-panel" role="tabpanel" aria-labelledby="settings-storage-tab" hidden></div>
+        <section id="settings-api-keys-panel" role="tabpanel" aria-labelledby="settings-api-keys-tab" hidden>
+          <header class="settings-section-heading"><h1>API keys</h1><p>Manage the OpenRouter keys saved on this device.</p></header>
+          <form id="provider-key-form" class="settings-group">
+            <label class="devices-field">Key name <input class="devices-input" name="label" maxlength="80" required></label>
+            <label class="devices-field">OpenRouter API key <input class="devices-input" name="key" type="password" autocomplete="off" maxlength="1024" required></label>
+            <button class="button quiet" type="submit">Add key</button>
+          </form>
+          <p id="provider-key-status" role="status"></p>
+          <div id="provider-key-list"></div>
+          <ul id="provider-key-results" aria-label="Connection check results"></ul>
+        </section>
+        <div id="settings-general-panel" role="tabpanel" aria-labelledby="settings-general-tab"><header class="settings-section-heading"><h1>General</h1><p>Make this workspace your own.</p></header>
+          <section class="settings-group" aria-labelledby="preferences-title">
+            <h2 id="preferences-title">Desktop</h2>
+            <div class="settings-row">
+              <label for="startup-view">Startup view</label>
+              <select id="startup-view">
+                <option value="main">Main</option>
+                <option value="hardware">Hardware</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <label for="startup-project">Startup project</label>
+              <select id="startup-project"></select>
+            </div>
+            <div class="settings-row">
+              <span id="work-preference-label">Show the Work panel</span>
+              <button class="toggle" type="button" role="switch" id="show-work-preference" aria-checked="true" aria-labelledby="work-preference-label"></button>
+            </div>
+          </section>
+        </div>
+        <div id="settings-projects-panel" role="tabpanel" aria-labelledby="settings-projects-tab" hidden><header class="settings-section-heading"><h1>Projects</h1><p>Choose where your projects live.</p></header>
+          <section class="settings-group" aria-labelledby="folders-title">
+            <div class="memory-heading"><h2 id="folders-title">Project folders</h2><button type="button" class="button quiet" id="settings-add-project">+ New project</button></div>
+            <ul class="settings-projects" id="settings-projects"></ul>
+            <p class="muted" id="project-status">Folder selections are stored on this PC.</p>
+          </section>
+        </div>
+        <div id="settings-memory-panel" role="tabpanel" aria-labelledby="settings-memory-tab" hidden><header class="settings-section-heading"><h1>Memory</h1><p>Review and manage what your AI remembers.</p></header>
+          <section class="settings-group" aria-labelledby="memory-title">
+            <div class="memory-heading">
+              <h2 id="memory-title">Memory</h2>
+              <button class="button quiet" id="add-memory" type="button" disabled>Add memory</button>
+            </div>
+            <div id="memory-library-controls" class="connector-actions" hidden>
+              <label>Category <select id="memory-kind"><option value="personal">About me</option><option value="knowledge">Knowledge</option><option value="core">Always-visible rules</option><option value="project">Project rules</option></select></label>
+              <label id="memory-project-label" hidden>Project <select id="memory-project"></select></label>
+            </div>
+            <p class="muted memory-note" id="memory-scope-note">About me · Saved facts are shared across this owner's chats and models.</p>
+            <p class="muted memory-note" id="memory-status" role="status">Connect to the host to manage memory.</p>
+            <ul class="settings-projects" id="saved-memory" aria-label="Saved memories"></ul>
+            <div id="memory-suggestions" hidden>
+              <h3>Suggestions</h3>
+              <ul class="settings-projects" id="suggested-memory" aria-label="Memory suggestions"></ul>
+            </div>
+          </section>
+        <div id="memory-sync-settings" class="settings-group memory-sync-settings" aria-labelledby="memory-sync-title">
+          <div class="memory-heading"><h2 id="memory-sync-title"><svg viewBox="0 0 16 16" width="16" height="16" class="settings-pixel-icon" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M1 2h5v5H1zm9 7h5v5h-5zM8 2h5v2h2v2h-2V4H8zM1 10h2v2h5v2H3v-2H1zm5-2h4v2H6z"/></svg> Shared memory</h2><button id="memory-sync-refresh" class="button quiet" type="button">Refresh</button></div>
+          <p class="settings-description">Share selected personal facts and reusable knowledge between your execution desktops. Each desktop keeps an offline copy. Project rules stay with their project.</p>
+          <p id="memory-sync-status" class="muted memory-note" role="status">Open settings to check this desktop.</p>
+          <div id="memory-sync-configured" hidden>
+            <div class="connector-actions"><button id="memory-sync-enable" class="button quiet" type="button">Enable this library</button><button id="memory-sync-identity" class="button quiet" type="button">Download desktop identity</button></div>
+            <div id="memory-sync-enrolled" hidden>
+              <ul id="memory-sync-peers" class="settings-projects" aria-label="Paired execution desktops"></ul>
+              <details><summary>Pair another desktop</summary><form id="memory-sync-pair-form" class="memory-sync-form">
+                <label>Other desktop identity<textarea id="memory-sync-peer-identity" rows="3" maxlength="4096" required placeholder="Paste its downloaded desktop identity"></textarea></label>
+                <label class="memory-sync-check"><input id="memory-sync-personal" type="checkbox"> Share personal facts</label>
+                <fieldset><legend>Reusable knowledge from selected projects</legend><div id="memory-sync-knowledge"></div></fieldset>
+                <button class="button quiet" type="submit">Create pairing package</button>
+              </form><p class="muted memory-note">Transfer the pairing package privately and import it on the other desktop.</p>
+              <button id="memory-sync-download-pair" class="button quiet" type="button" hidden>Download pairing package</button>
+              <label class="memory-sync-file">Import pairing package<input id="memory-sync-pair-file" type="file" accept="application/json,.json"></label><button id="memory-sync-install-pair" class="button quiet" type="button">Import pair</button></details>
+              <details><summary>Transfer offline updates</summary><div class="memory-sync-form">
+                <label>Paired desktop<select id="memory-sync-export-peer"></select></label><label>Starting sequence<input id="memory-sync-sequence" type="number" min="0" value="0" step="1"></label><button id="memory-sync-export" class="button quiet" type="button">Download update batch</button>
+                <label class="memory-sync-file">Update batch<input id="memory-sync-envelope-file" type="file" accept="application/json,.json"></label><button id="memory-sync-apply" class="button quiet" type="button">Import updates</button>
+                <p class="muted memory-note">Import each downloaded batch on the paired desktop. Reset the starting sequence to 0 to replay safely.</p>
+              </div></details>
+              <div id="memory-sync-conflicts" class="memory-sync-conflicts" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+        </div>
+        <div id="settings-connector-panel" role="tabpanel" aria-labelledby="settings-connector-tab" hidden><header class="settings-section-heading"><h1>Connectors</h1><p>Connect your host and choose its model profile.</p></header>
+          <section class="settings-group" aria-labelledby="connection-title">
+            <h2 id="connection-title">Connection</h2>
+            <div class="settings-row"><span>Connection</span><span class="muted" id="connector-mode">Disconnected</span></div>
+            <form class="connector-form" id="pair-form" hidden>
+              <label for="pair-key">Host pairing key</label>
+              <div class="connector-actions">
+                <input id="pair-key" type="password" autocomplete="off" required>
+                <button class="button primary" type="submit">Connect</button>
+              </div>
+            </form>
+            <div class="connector-actions" id="connection-actions" hidden>
+              <button class="button quiet" id="scan-hardware" type="button">Scan hardware</button>
+              <button class="button quiet" id="copy-pairing-key" type="button" hidden>Copy pairing key</button>
+              <a class="button quiet" id="remote-connector" target="_blank" rel="noopener noreferrer" hidden>Open Tailscale UI</a>
+            </div>
+          </section>
+          <section class="settings-group" aria-labelledby="model-setup-title">
+            <h2 id="model-setup-title">Default chat model</h2>
+            <p class="settings-description">Choose a GPU and profile, then fit the context and cache to the available memory.</p>
+            <form id="profile-form" class="connector-form profile-fields" hidden>
+              <label for="connector-profile">Model profile<select id="connector-profile" required></select></label>
+              <label for="connector-gpu">GPU<select id="connector-gpu" required></select></label>
+              <label for="connector-vram">VRAM allowance (MiB)<input id="connector-vram" type="number" min="1" step="1" placeholder="Auto"></label>
+              <label for="connector-ram">Host cache RAM cap (MiB)<input id="connector-ram" type="number" min="0" step="1" placeholder="Auto"></label>
+              <p id="connector-hardware" class="muted"></p>
+              <div class="profile-save-row"><span id="profile-save-state" role="status">Saved profile</span><button class="button primary" id="save-profile" type="submit">Fit and save profile</button></div>
+            </form>
+            <p id="connector-receipt" class="muted" role="status"></p>
+            <p id="profile-facts" class="profile-facts muted"></p>
+            <details class="connection-advanced"><summary>Advanced profile details</summary>
+              <p id="connector-saved-profile" class="muted" hidden></p>
+              <p id="connector-chat-profile" class="muted" hidden></p>
+            </details>
+          </section>
+        </div>
+        <section id="settings-skills-panel" class="settings-group" role="tabpanel" aria-labelledby="settings-skills-tab" hidden><header class="settings-section-heading"><h1>Skills</h1><p>Explore available skills and manage your drafts.</p></header>
+          <div class="settings-row">
+            <p class="muted" id="skills-status" role="status">Connect to the host to see available skills.</p>
+            <select id="skills-scope" aria-label="Skill catalog scope" hidden>
+              <option value="new">New chats</option>
+              <option value="chat">This chat</option>
+            </select>
+          </div>
+          <ul class="settings-projects" id="skills-list" aria-label="Available skills"></ul>
+          <section id="skill-builder-panel" hidden>
+            <div class="settings-row">
+              <h2>Skill drafts in this chat</h2>
+              <button class="button quiet" id="refresh-skill-drafts" type="button">Refresh drafts</button>
+            </div>
+            <p class="muted" id="skill-draft-status" role="status"></p>
+            <ul class="settings-projects" id="skill-draft-list" aria-label="Skill drafts"></ul>
+            <section id="skill-draft-review" hidden>
+              <h3 id="skill-draft-name"></h3>
+              <details open><summary>Draft changes</summary><pre class="skill-draft-text" id="skill-draft-diff"></pre></details>
+              <details><summary>Full draft</summary><pre class="skill-draft-text" id="skill-draft-text"></pre></details>
+              <section id="skill-comparison" class="settings-group" hidden>
+                <h3>Version comparison</h3>
+                <p class="muted" id="skill-comparison-status" role="status"></p>
+                <details id="skill-comparison-input">
+                  <summary>Set up four comparison cases</summary>
+                  <p class="muted">Use two familiar tasks and two tasks the draft has never seen. Ask for a short exact reply in each prompt. Only the grader sees the expected replies.</p>
+                  <form id="skill-comparison-form"></form>
+                </details>
+                <div id="skill-comparison-results"></div>
+                <button class="button" id="resume-skill-comparison" type="button" hidden>Resume comparison</button>
+              </section>
+              <button class="button" id="publish-skill-draft" type="button" hidden>Publish skill</button>
+            </section>
+          </section>
+        </section>
+
+        <div id="settings-information-panel" role="tabpanel" aria-labelledby="settings-information-tab" hidden><header class="settings-section-heading"><h1>Information</h1><p>Your platform, model profile and connected hardware.</p></header>
+          <div class="memory-heading">
+            <p class="muted" id="information-status" role="status"></p>
+            <button class="button quiet" id="refresh-information" type="button">Refresh</button>
+          </div>
+          <section class="settings-group">
+            <h2>Platform</h2>
+            <dl class="information-values" id="information-platform"></dl>
+          </section>
+          <section class="settings-group">
+            <h2>Model profile</h2>
+            <p class="muted" id="information-profile-scope"></p>
+            <dl class="information-values" id="information-profile"></dl>
+          </section>
+          <section class="settings-group">
+            <h2>Host devices</h2>
+            <dl class="information-values" id="information-devices"></dl>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="project-dialog" aria-labelledby="edit-project-title">
+    <form id="project-form">
+      <div class="dialog-heading">
+        <h2 id="edit-project-title">New project</h2>
+        <button class="button icon-button quiet" type="button" data-close-dialog aria-label="Close project editor">×</button>
+      </div>
+      <label>Project name
+        <input name="name" maxlength="80" required>
+      </label>
+      <div class="project-folder-field">
+        <span id="project-folder-label">Project folder</span>
+        <div class="folder-choice">
+          <span class="icon folder" aria-hidden="true"></span>
+          <output id="selected-folder" aria-labelledby="project-folder-label">No folder selected</output>
+          <button class="button quiet" type="button" id="pick-project-folder">Choose folder…</button>
+        </div>
+          <label id="native-project-path-label" hidden>Folder path on the execution desktop
+            <input id="native-project-path" name="native_path" spellcheck="false" autocomplete="off">
+          </label>
+      </div>
+      <p id="project-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="button quiet" type="button" data-close-dialog>Cancel</button>
+        <button class="button primary" type="submit" id="save-project">Create project</button>
+      </div>
+    </form>
+  </dialog>
+
+  <main id="hardware-view" role="tabpanel" aria-labelledby="hardware-tab" hidden>
+    <section class="hardware-page" aria-labelledby="hardware-title">
+      <div class="page-heading">
+        <div>
+          <h1 id="hardware-title">Hardware monitor</h1>
+          <p class="muted" id="hardware-state" role="status">Connect to the host for live readings.</p>
+        </div>
+        <button class="button quiet" id="refresh-hardware" type="button" disabled>Refresh</button>
+      </div>
+      <section class="hardware-station" aria-label="Hardware status">
+        <div class="hardware-station-copy"><span class="hardware-station-label">SYSTEM TELEMETRY</span><h2 id="hardware-station-title">Waiting for readings</h2><p id="hardware-station-detail">Connect your host to view its sensors.</p></div>
+        <div class="hardware-station-meta"><span id="hardware-feed-status">Disconnected</span><span id="hardware-sample-age"></span></div>
+      </section>
+      <div class="hardware-grid">
+        <section class="hardware-card" aria-labelledby="gpu-heading">
+          <div class="hardware-card-heading">
+            <div><h2 id="gpu-heading">Graphics</h2><p id="hardware-gpu-name" class="muted">—</p></div>
+            <label id="hardware-device-field" hidden>
+              <span class="sr-only">Graphics device</span><select id="hardware-device"></select>
+            </label>
+          </div>
+          <dl class="hardware-values">
+            <div><dt>GPU utilization</dt><dd id="hardware-gpu-load">—</dd></div>
+            <div><dt>VRAM used</dt><dd id="hardware-vram">—</dd></div>
+          </dl>
+          <figure class="hardware-trend">
+            <canvas id="gpu-chart" role="img" aria-label="GPU utilization history"></canvas>
+            <figcaption><span>2 minutes ago</span><span>Now</span></figcaption>
+          </figure>
+          <dl class="hardware-sensors" id="hardware-gpu-sensors"></dl>
+        </section>
+        <section class="hardware-card" aria-labelledby="cpu-heading">
+          <div class="hardware-card-heading"><div><h2 id="cpu-heading">Processor</h2><p id="hardware-cpu-name" class="muted">—</p></div></div>
+          <dl class="hardware-values">
+            <div><dt id="hardware-cpu-scope">CPU utilization</dt><dd id="hardware-cpu-load">—</dd></div>
+            <div><dt>WSL CPU utilization</dt><dd id="hardware-wsl-cpu">—</dd></div>
+          </dl>
+          <figure class="hardware-trend">
+            <canvas id="cpu-chart" role="img" aria-label="CPU utilization history"></canvas>
+            <figcaption><span>2 minutes ago</span><span>Now</span></figcaption>
+          </figure>
+          <div class="hardware-threads" id="hardware-thread-view" hidden>
+            <p class="muted" id="hardware-threads-label">WSL logical CPUs</p>
+            <div id="hardware-threads" class="thread-grid"></div>
+          </div>
+        </section>
+        <section class="hardware-card" aria-labelledby="ram-heading">
+          <div class="hardware-card-heading"><h2 id="ram-heading">Memory</h2></div>
+          <div class="hardware-resource" id="hardware-windows-memory" hidden>
+            <div><span>Windows RAM</span><strong></strong></div><meter min="0" max="100" aria-label="Windows RAM used"></meter><p class="muted"></p>
+          </div>
+          <div class="hardware-resource" id="hardware-wsl-memory" hidden>
+            <div><span>WSL RAM</span><strong></strong></div><meter min="0" max="100" aria-label="WSL RAM used"></meter><p class="muted"></p>
+          </div>
+          <p class="hardware-empty muted" id="hardware-memory-empty">No memory readings yet.</p>
+        </section>
+        <section class="hardware-card" aria-labelledby="storage-heading">
+          <div class="hardware-card-heading"><h2 id="storage-heading">WSL storage</h2></div>
+          <div class="hardware-resource" id="hardware-disk" hidden>
+            <div><span>Data volume</span><strong></strong></div><meter min="0" max="100" aria-label="WSL data volume used"></meter>
+          </div>
+          <div class="hardware-resource" id="hardware-swap" hidden>
+            <div><span>Swap</span><strong></strong></div><meter min="0" max="100" aria-label="WSL swap used"></meter>
+          </div>
+          <p class="hardware-empty muted" id="hardware-storage-empty">No storage readings yet.</p>
+        </section>
+      </div>
+      <section id="local-models-section" class="hardware-card local-models-card" aria-labelledby="local-models-heading">
+        <div class="hardware-card-heading">
+          <div>
+            <h2 id="local-models-heading">Local Models (Multi-GPU · Dense / MoE · KV Cache)</h2>
+            <p class="muted">Drop <code>.gguf</code> models (plus optional <code>mmproj-*.gguf</code> or draft models) into your models folder.</p>
+          </div>
+          <span id="lm-active-status" class="lm-status-pill">Server stopped</span>
+        </div>
+        <div class="lm-row">
+          <label class="lm-field"><span>Models folder</span><input id="lm-models-dir" type="text" placeholder="./models"></label>
+          <label class="lm-field"><span>llama-server binary</span><input id="lm-server-bin" type="text" placeholder="./runtime/llama-server/llama-server"></label>
+          <button id="lm-scan" class="button quiet" type="button">Scan models</button>
+        </div>
+        <div id="lm-models-list" class="lm-models-list"></div>
+        <div>
+          <span class="muted" style="font-size:12px;">Detected GPUs (select 1 or multiple for tensor split)</span>
+          <div id="lm-gpu-list" class="lm-gpu-list"></div>
+        </div>
+        <div class="lm-grid">
+          <label class="lm-field"><span>Backend</span>
+            <select id="lm-backend">
+              <option value="auto">Auto (CUDA/ROCm/Vulkan)</option>
+              <option value="cuda">CUDA (NVIDIA)</option>
+              <option value="rocm">ROCm / HIP (AMD)</option>
+              <option value="vulkan">Vulkan</option>
+              <option value="cpu">CPU only</option>
+            </select>
+          </label>
+          <label class="lm-field"><span>KV cache K</span>
+            <select id="lm-kv-k"><option value="f16">f16</option><option value="bf16">bf16</option><option value="q8_0" selected>q8_0</option><option value="q4_0">q4_0</option></select>
+          </label>
+          <label class="lm-field"><span>KV cache V</span>
+            <select id="lm-kv-v"><option value="f16">f16</option><option value="bf16">bf16</option><option value="q8_0" selected>q8_0</option><option value="q4_0">q4_0</option></select>
+          </label>
+          <label class="lm-field"><span>Context size</span><input id="lm-ctx-size" type="number" min="512" max="1048576" step="1024" value="32768"></label>
+          <label class="lm-field"><span>Split mode</span>
+            <select id="lm-split-mode"><option value="layer">layer</option><option value="row">row</option><option value="none">none</option></select>
+          </label>
+          <label class="lm-field"><span>Tensor split (optional)</span><input id="lm-tensor-split" type="text" placeholder="auto e.g. 0.60,0.40"></label>
+          <label class="lm-field"><span>GPU layers</span><input id="lm-gpu-layers" type="text" value="all"></label>
+          <label class="lm-field" id="lm-moe-field" hidden><span>MoE CPU expert layers</span><input id="lm-n-cpu-moe" type="number" min="0" max="256" placeholder="0 = all GPU"></label>
+          <label class="lm-field"><span>KV checkpoints</span><input id="lm-checkpoints" type="number" min="0" max="32" value="4"></label>
+          <label class="lm-field"><span>Parallel slots</span><input id="lm-parallel" type="number" min="1" max="16" value="1"></label>
+          <label class="lm-field"><span>Batch size</span><input id="lm-batch" type="number" min="64" max="8192" step="64" value="1024"></label>
+          <label class="lm-field"><span>Ubatch size</span><input id="lm-ubatch" type="number" min="32" max="4096" step="32" value="512"></label>
+          <label class="lm-field"><span>Vision mmproj</span><select id="lm-mmproj"><option value="">None</option></select></label>
+          <label class="lm-field"><span>Draft model</span><select id="lm-draft"><option value="">None</option></select></label>
+          <label class="lm-field"><span>Port</span><input id="lm-port" type="number" min="1024" max="65535" value="19190"></label>
+          <label class="lm-field lm-field-inline"><input id="lm-flash-attn" type="checkbox" checked><span>Flash Attention</span></label>
+          <label class="lm-field lm-field-inline"><input id="lm-mmproj-gpu" type="checkbox"><span>Offload Vision to GPU</span></label>
+        </div>
+        <div class="lm-thinking-box" id="lm-thinking-box">
+          <div class="lm-thinking-head">
+            <div>
+              <strong>Model Thinking &amp; Auto-Budget</strong>
+              <span id="lm-thinking-detected" class="lm-badge">Select a model to detect thinking</span>
+            </div>
+            <button id="lm-save-thinking" class="button quiet" type="button" disabled>Apply &amp; Sync to Chat</button>
+          </div>
+          <div class="lm-grid" id="lm-thinking-controls">
+            <label class="lm-field"><span>Reasoning format</span>
+              <select id="lm-reasoning-format">
+                <option value="auto">Auto-detected</option>
+                <option value="deepseek">deepseek (&lt;think&gt;)</option>
+                <option value="none">none (disable)</option>
+              </select>
+            </label>
+            <label class="lm-field"><span>Thinking mode</span>
+              <select id="lm-thinking-mode">
+                <option value="model_auto">Model Auto (per-step)</option>
+                <option value="fixed">Fixed (use chat dropdown)</option>
+                <option value="off">Off</option>
+              </select>
+            </label>
+            <label class="lm-field"><span>Default level</span>
+              <select id="lm-thinking-default">
+                <option value="medium">Medium</option>
+                <option value="high" selected>High</option>
+                <option value="max">Max</option>
+              </select>
+            </label>
+            <label class="lm-field lm-budget-field"><span>Medium (%)</span><input id="lm-thinking-med" type="number" min="1" max="90" step="1" value="20"></label>
+            <label class="lm-field lm-budget-field"><span>High (%)</span><input id="lm-thinking-high" type="number" min="1" max="90" step="1" value="30"></label>
+            <label class="lm-field lm-budget-field"><span>Max (%)</span><input id="lm-thinking-max" type="number" min="1" max="90" step="1" value="50"></label>
+          </div>
+          <p id="lm-thinking-effort-note" class="muted lm-effort-note" hidden>Effort-level model (Low / Medium / High)</p>
+        </div>
+        <label class="lm-field"><span>Extra llama-server args</span><input id="lm-extra-args" type="text" placeholder="e.g. --no-context-shift --seed 42"></label>
+        <div class="lm-vram-bar">
+          <div id="lm-vram-label" class="muted" style="font-size:12px;">Select a model to calculate VRAM fit.</div>
+          <meter id="lm-vram-meter" min="0" max="100" value="0"></meter>
+          <ul id="lm-warnings" class="lm-warnings"></ul>
+        </div>
+        <pre id="lm-cmd-preview" class="lm-cmd-preview"></pre>
+        <div class="lm-actions">
+          <button id="lm-autofit" class="button quiet" type="button">Auto-Fit to Hardware</button>
+          <button id="lm-start" class="button primary" type="button" disabled>Start Local Server</button>
+          <button id="lm-stop" class="button quiet" type="button" disabled>Stop Server</button>
+          <span id="lm-message" class="muted" role="status" style="font-size:12px;"></span>
+        </div>
+      </section>
+      <section id="remote-pod-section" class="hardware-card local-models-card" aria-labelledby="remote-pod-heading">
+        <div class="hardware-card-heading">
+          <div>
+            <h2 id="remote-pod-heading">Remote GPU Pod (Clore.ai · RunPod · Vast.ai)</h2>
+            <p class="muted">Connect a rented GPU pod running <code>llama-server</code> or an OpenAI-compatible endpoint over SSH tunnel or direct URL.</p>
+          </div>
+          <span id="pod-status-pill" class="lm-status-pill">Disconnected</span>
+        </div>
+        <div class="lm-row">
+          <label class="lm-field"><span>Connection mode</span>
+            <select id="pod-mode">
+              <option value="ssh_tunnel">SSH Tunnel (Clore / RunPod / Vast)</option>
+              <option value="direct_url">Direct URL (HTTP/HTTPS + API Key)</option>
+            </select>
+          </label>
+        </div>
+        <div id="pod-ssh-fields" class="pod-fields">
+          <label class="lm-field"><span>Paste SSH command</span>
+            <input id="pod-ssh-cmd" type="text" placeholder="ssh root@185.x.x.x -p 41234" autocomplete="off">
+          </label>
+          <div class="lm-grid">
+            <label class="lm-field"><span>SSH user</span><input id="pod-ssh-user" type="text" placeholder="root" autocomplete="off"></label>
+            <label class="lm-field"><span>SSH host</span><input id="pod-ssh-host" type="text" placeholder="185.x.x.x" autocomplete="off"></label>
+            <label class="lm-field"><span>SSH port</span><input id="pod-ssh-port" type="number" min="1" max="65535" value="22"></label>
+            <label class="lm-field"><span>SSH key path (optional)</span><input id="pod-ssh-key" type="text" placeholder="~/.ssh/id_ed25519" autocomplete="off"></label>
+            <label class="lm-field"><span>Saved vault key</span>
+              <select id="pod-ssh-key-id">
+                <option value="">Use manual key path / ssh-agent</option>
+              </select>
+            </label>
+            <label class="lm-field"><span>Remote llama port</span><input id="pod-remote-port" type="number" min="1" max="65535" value="8080"></label>
+            <label class="lm-field"><span>Local tunnel port</span><input id="pod-local-port" type="number" min="0" max="65535" value="19191"></label>
+          </div>
+          <div class="pod-key-vault" id="pod-key-vault">
+            <div class="lm-thinking-head">
+              <strong>Local Encrypted SSH Key Vault</strong>
+              <span class="muted" style="font-size:11px;">Keys are encrypted locally (OS user-bound) and cannot be exported or moved.</span>
+            </div>
+            <div class="lm-row">
+              <label class="lm-field"><span>Vault folder</span><input id="pod-key-vault-dir" type="text" placeholder="Default app control folder (local absolute path)" autocomplete="off"></label>
+              <button id="pod-key-vault-save" class="button quiet" type="button">Set folder</button>
+            </div>
+            <div class="lm-row">
+              <label class="lm-field"><span>New key name</span><input id="pod-key-name" type="text" placeholder="e.g. clore-rtx4090" autocomplete="off"></label>
+              <button id="pod-key-create" class="button quiet" type="button">Create Ed25519 Key</button>
+            </div>
+            <div id="pod-key-created-box" class="pod-key-created" hidden>
+              <div class="pod-key-created-head">
+                <span class="muted" style="font-size:11px;">Public key (paste into Clore.ai / RunPod / Vast.ai):</span>
+                <button id="pod-key-created-copy" class="button quiet" type="button">Copy Public Key</button>
+              </div>
+              <pre id="pod-key-created-pub" class="lm-cmd-preview"></pre>
+            </div>
+            <details class="pod-key-import">
+              <summary>Import Existing Key</summary>
+              <div class="pod-fields" style="margin-top:8px;">
+                <label class="lm-field"><span>Key name</span><input id="pod-key-import-name" type="text" placeholder="e.g. my-runpod-key" autocomplete="off"></label>
+                <label class="lm-field"><span>Private key PEM (optional, cleared after import)</span><textarea id="pod-key-import-pem" rows="3" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----" autocomplete="off" spellcheck="false"></textarea></label>
+                <label class="lm-field"><span>Or local private key file path (optional)</span><input id="pod-key-import-path" type="text" placeholder="C:\Users\you\.ssh\id_ed25519" autocomplete="off"></label>
+                <div class="lm-actions">
+                  <button id="pod-key-import" class="button quiet" type="button">Import Key</button>
+                </div>
+              </div>
+            </details>
+            <div id="pod-keys-list" class="pod-keys-list">
+              <p class="muted" style="font-size:12px;margin:0;">No saved vault keys yet.</p>
+            </div>
+            <span id="pod-keys-message" class="muted" role="status" style="font-size:12px;"></span>
+          </div>
+          <div class="lm-actions">
+            <button id="pod-probe" class="button quiet" type="button">Probe Pod</button>
+            <span id="pod-probe-message" class="muted" role="status" style="font-size:12px;"></span>
+          </div>
+          <div id="pod-probe-result" class="pod-probe-result" hidden></div>
+          <details id="pod-setup-box" class="pod-setup-box">
+            <summary>1-Click Setup &amp; Start Model on Pod</summary>
+            <div class="pod-fields" style="margin-top:10px;">
+              <div class="lm-grid">
+                <label class="lm-field"><span>Model source</span>
+                  <select id="pod-setup-source">
+                    <option value="hf_repo">HuggingFace Repo (-hf)</option>
+                    <option value="model_url">Direct GGUF URL</option>
+                    <option value="remote_path">Existing Remote Path</option>
+                  </select>
+                </label>
+                <label class="lm-field"><span>Model</span>
+                  <input id="pod-setup-model" type="text" placeholder="unsloth/Qwen3-8B-GGUF:Q4_K_M" autocomplete="off">
+                </label>
+                <label class="lm-field"><span>Context size</span>
+                  <input id="pod-setup-ctx" type="number" min="512" max="1048576" step="1024" value="32768">
+                </label>
+                <label class="lm-field"><span>KV cache</span>
+                  <select id="pod-setup-kv">
+                    <option value="f16">f16</option>
+                    <option value="bf16">bf16</option>
+                    <option value="q8_0" selected>q8_0</option>
+                    <option value="q4_0">q4_0</option>
+                  </select>
+                </label>
+              </div>
+              <div class="lm-actions">
+                <button id="pod-setup-run" class="button primary" type="button">Setup &amp; Start on Pod</button>
+                <span id="pod-setup-status" class="lm-status-pill" role="status" hidden>Idle</span>
+              </div>
+              <pre id="pod-setup-log" class="lm-cmd-preview pod-setup-log" hidden></pre>
+            </div>
+          </details>
+        </div>
+        <div id="pod-url-fields" class="pod-fields" hidden>
+          <div class="lm-grid">
+            <label class="lm-field"><span>Base URL (HTTP/HTTPS)</span><input id="pod-base-url" type="url" placeholder="http://185.x.x.x:41235" autocomplete="off"></label>
+            <label class="lm-field"><span>API key (optional)</span><input id="pod-api-key" type="password" placeholder="Bearer token (never saved to disk)" autocomplete="off"></label>
+          </div>
+        </div>
+        <div id="pod-detected-info" class="pod-detected-info" hidden>
+          <span class="pod-detected-label">Model: <strong id="pod-detected-model">—</strong></span>
+          <span class="pod-detected-label">Context: <strong id="pod-detected-ctx">—</strong></span>
+          <span id="pod-detected-thinking" class="lm-badge">Standard</span>
+        </div>
+        <div class="lm-actions">
+          <button id="pod-connect" class="button primary" type="button">Connect Pod</button>
+          <button id="pod-disconnect" class="button quiet" type="button" disabled>Disconnect Pod</button>
+          <span id="pod-message" class="muted" role="status" style="font-size:12px;"></span>
+        </div>
+        <details class="pod-setup-details">
+          <summary>Pod setup script (Clore.ai / RunPod / Vast.ai)</summary>
+          <p class="muted" style="font-size:12px;">Run this on your rented Linux GPU pod to install/start <code>llama-server</code> with recommended settings:</p>
+          <pre class="lm-cmd-preview">bash setup/linux/setup-pod.sh --model /workspace/model.gguf --port 8080</pre>
+        </details>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="delete-chat-dialog" aria-labelledby="delete-chat-title">
+    <form id="delete-chat-form">
+      <h2 id="delete-chat-title">Delete chat?</h2>
+      <p class="muted" id="delete-chat-description"></p>
+      <p class="muted" id="delete-chat-active">Running chats can be deleted after they stop.</p>
+      <label class="delete-chat-files" id="delete-chat-files-option">
+        <input type="checkbox" name="include_files"> Also delete saved files
+      </label>
+      <p class="form-error" id="delete-chat-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="button quiet" type="button" data-close-dialog autofocus>Cancel</button>
+        <button class="button danger" type="submit" id="confirm-delete-chats">Delete</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="memory-dialog" aria-labelledby="memory-dialog-title">
+    <form id="memory-form">
+      <h2 id="memory-dialog-title">Add memory</h2>
+      <label for="memory-text" id="memory-text-label">About me</label>
+      <textarea id="memory-text" maxlength="6000" rows="4" required></textarea>
+      <label id="memory-sources-label" hidden>Sources (one per line)<textarea id="memory-sources" rows="2"></textarea></label>
+      <p class="muted memory-note" id="memory-confirmation" hidden></p>
+      <p id="memory-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="button quiet" type="button" data-close-dialog>Cancel</button>
+        <button class="button primary" id="save-memory" type="submit">Save memory</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="chat-goal-dialog" aria-labelledby="chat-goal-title">
+    <form id="chat-goal-form">
+      <h2 id="chat-goal-title">Durable goal</h2>
+      <p id="chat-goal-state" class="muted"></p>
+      <label>Objective<textarea id="chat-goal-objective" rows="3" maxlength="4096" required></textarea></label>
+      <label>Done when<textarea id="chat-goal-criteria" rows="3" placeholder="One completion criterion per line" required></textarea></label>
+      <p id="chat-goal-error" role="status"></p>
+      <div class="dialog-actions">
+        <button class="button quiet" type="button" data-close-dialog>Close</button>
+        <button class="button primary" id="chat-goal-save" type="submit">Create goal</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="announcement" class="sr-only" role="status"></div>
+</body>
+</html>

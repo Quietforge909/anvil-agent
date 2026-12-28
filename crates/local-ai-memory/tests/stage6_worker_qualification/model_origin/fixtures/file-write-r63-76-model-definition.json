@@ -1,0 +1,244 @@
+{
+  "name": "file.write",
+  "description": "Write 1-8 files with new(files: path,text,complete). append uses write_id, offset=next_offset and only new text. complete publishes new targets; existing/similar names require replace/skip/inspect. inspect reads existing or staged content. Interrupted prefixes survive; controller handles hashes/versions.",
+  "input_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "after_success_step_status": {
+            "description": "Optional result-gated plan transition. Set only when this action returning passed will itself satisfy the current execution step: completed for non-mutating work, implemented for code/artifacts. The controller ignores it on failed/denied actions and verification remains independent.",
+            "enum": [
+              "completed",
+              "implemented"
+            ],
+            "type": "string"
+          },
+          "files": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "complete": {
+                  "description": "true explicitly finalizes this file; false retains a continuation.",
+                  "type": "boolean"
+                },
+                "path": {
+                  "description": "Model-chosen relative filename, separate from file content.",
+                  "maxLength": 4096,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "text": {
+                  "maxLength": 262144,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "text",
+                "complete"
+              ],
+              "type": "object"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "type": "array"
+          },
+          "operation": {
+            "const": "new"
+          }
+        },
+        "required": [
+          "operation",
+          "files"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "after_success_step_status": {
+            "description": "Optional result-gated plan transition. Set only when this action returning passed will itself satisfy the current execution step: completed for non-mutating work, implemented for code/artifacts. The controller ignores it on failed/denied actions and verification remains independent.",
+            "enum": [
+              "completed",
+              "implemented"
+            ],
+            "type": "string"
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "offset": {
+            "description": "Exact returned next_offset, in UTF-8 bytes.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "operation": {
+            "const": "append"
+          },
+          "text": {
+            "maxLength": 262144,
+            "type": "string"
+          },
+          "write_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation",
+          "write_id",
+          "offset",
+          "text",
+          "complete"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "after_success_step_status": {
+            "description": "Optional result-gated plan transition. Set only when this action returning passed will itself satisfy the current execution step: completed for non-mutating work, implemented for code/artifacts. The controller ignores it on failed/denied actions and verification remains independent.",
+            "enum": [
+              "completed",
+              "implemented"
+            ],
+            "type": "string"
+          },
+          "operation": {
+            "const": "finish"
+          },
+          "write_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation",
+          "write_id"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "after_success_step_status": {
+            "description": "Optional result-gated plan transition. Set only when this action returning passed will itself satisfy the current execution step: completed for non-mutating work, implemented for code/artifacts. The controller ignores it on failed/denied actions and verification remains independent.",
+            "enum": [
+              "completed",
+              "implemented"
+            ],
+            "type": "string"
+          },
+          "operation": {
+            "const": "replace"
+          },
+          "write_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation",
+          "write_id"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "after_success_step_status": {
+            "description": "Optional result-gated plan transition. Set only when this action returning passed will itself satisfy the current execution step: completed for non-mutating work, implemented for code/artifacts. The controller ignores it on failed/denied actions and verification remains independent.",
+            "enum": [
+              "completed",
+              "implemented"
+            ],
+            "type": "string"
+          },
+          "operation": {
+            "const": "skip"
+          },
+          "write_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation",
+          "write_id"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "after_success_step_status": {
+            "description": "Optional result-gated plan transition. Set only when this action returning passed will itself satisfy the current execution step: completed for non-mutating work, implemented for code/artifacts. The controller ignores it on failed/denied actions and verification remains independent.",
+            "enum": [
+              "completed",
+              "implemented"
+            ],
+            "type": "string"
+          },
+          "operation": {
+            "const": "rebase"
+          },
+          "write_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation",
+          "write_id"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "after_success_step_status": {
+            "description": "Optional result-gated plan transition. Set only when this action returning passed will itself satisfy the current execution step: completed for non-mutating work, implemented for code/artifacts. The controller ignores it on failed/denied actions and verification remains independent.",
+            "enum": [
+              "completed",
+              "implemented"
+            ],
+            "type": "string"
+          },
+          "limit_bytes": {
+            "maximum": 16384,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "operation": {
+            "const": "inspect"
+          },
+          "path": {
+            "description": "Model-chosen relative filename, separate from file content.",
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "staged": {
+            "description": "true reads retained new content; default reads the existing target or selected duplicate.",
+            "type": "boolean"
+          },
+          "write_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operation",
+          "write_id"
+        ],
+        "type": "object"
+      }
+    ]
+  }
+}
