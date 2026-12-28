@@ -1,4 +1,4 @@
-# Anvil Agent (`v0.1.1` — Early Alpha)
+# Anvil Agent (`v0.1.2` — Early Alpha)
 
 **A local-first AI agent workspace written in Rust** for running open-weight LLMs (Dense & MoE) on your own hardware or remote Linux GPU pods via `llama.cpp`, with workspace-confined coding/research tools, GGUF auto-detection, live streaming, and an encrypted local SSH key vault.
 
@@ -6,11 +6,11 @@
 - License: [Apache-2.0](LICENSE)
 
 > **Early Alpha Notice — Please Read Before Using**
-> - **1 person + AI-assisted build:** Anvil Agent `v0.1.1` is an early public release. Expect rough edges, unoptimized paths, and active changes.
+> - **1 person + AI-assisted build:** Anvil Agent `v0.1.2` is an early public release. Expect rough edges, unoptimized paths, and active changes.
 > - **Model & tool tuning:** The confined agent loop and tool schemas were primarily developed and tested with **Qwen 3.8 27B / Qwen3 / Muse 1.5** models on `llama.cpp`. Other open-weight GGUF models work via automatic header detection, though tool-calling reliability varies by model.
-> - **Recommended Context (`64K+`):** Because confined tool schemas plus multi-turn `file.*` / `web.fetch` outputs easily consume **12K–20K+ tokens**, run with **64K+ context (`65,536+`)** (`q8_0` or `q4_0` KV cache) so automatic compaction has full headroom.
+> - **Recommended Context (`64K+`):** Core tools now start lean (**10 schemas upfront**, loading up to **35 tools on demand** via `catalog.search` / `catalog.load`), while **64K+ context (`65,536+`)** (`q8_0` or `q4_0` KV cache) still gives automatic compaction and multi-turn `file.*` / `web.fetch` outputs comfortable headroom.
 > - **Security boundary:** The local/pod agent tools enforce strict workspace confinement (blocking path traversal, symlink escapes, DOS device names, vault/key files, and loopback/private SSRF targets), **but this is not a full VM or OS container sandbox**. Review what directories you bind and use appropriate caution when letting a model run shell commands (`process.run`) on sensitive machines.
-> - **Platform status:** Tested primarily on **Windows (AMD ROCm / NVIDIA CUDA)** and **Linux GPU pods (NVIDIA CUDA)**. Native Linux desktop usage is early; **Desktop Use** is disabled in `v0.1.1`, and **MCP** is not wired yet.
+> - **Platform status:** Tested primarily on **Windows (AMD ROCm / NVIDIA CUDA)** and **Linux GPU pods (NVIDIA CUDA)**. Native Linux desktop usage is early; **Desktop Use** is disabled in `v0.1.2`, and **MCP** is not wired yet.
 
 ---
 
@@ -37,7 +37,7 @@ Model used: https://huggingface.co/Ericpbt909/Muse-Glimmer-v1-Heretic-GGUF
 
 ---
 
-## What Works in `v0.1.1`
+## What Works in `v0.1.2`
 
 ### 1. Local Model Manager (`Hardware` tab)
 - Drop `.gguf` models (plus optional `mmproj-*.gguf` vision projectors or draft models) into `./models/` and click **Scan models**.
@@ -50,8 +50,12 @@ Model used: https://huggingface.co/Ericpbt909/Muse-Glimmer-v1-Heretic-GGUF
 - Store SSH private keys in the local encrypted vault (Windows **DPAPI** / Linux **`XChaCha20Poly1305`**). Keys stay on your machine and are blocked from agent file/process tools.
 - Built-in **Probe** + **1-Click Setup** ([setup/linux/setup-pod.sh](setup/linux/setup-pod.sh)) installs verified `ggml-org/llama.cpp` CUDA/CPU binaries (with source-build fallback) and connects over a local SSH tunnel.
 
-### 3. Confined Agent Loop, Auto-Compaction & Multi-Agent Teams
-- **19-tool confined agent loop (up to `64` steps/turn):** `file.read`, `file.write`, `file.edit`, `file.patch`, `file.list`, `file.search`, `file.facts`, `project.map` (tree-sitter), `process.run`, `process.job` (background jobs), `git.inspect`, `git.commit`, `web.fetch`, `web.search`, `checklist`, `problems`, `context.compact`, `catalog.explore`, and `skill` (`skills/skill-builder/SKILL.md` + user-dropped `./skills/`).
+### 3. Confined Agent Loop, Lazy Tool Catalog, Memory & Goals
+- **35-tool confined agent loop with lazy loading (up to `64` steps/turn):** Starts with **10 lean core tools** upfront (`file.read`, `file.list`, `file.search`, `file.write`, `file.patch`, `process.run`, `git.inspect`, `catalog.search`, `catalog.load`, `context.compact`) and loads **25 additional tools on demand** (or automatically on direct call) across `editing` (`file.edit`, `file.facts`, `project.map`, `git.commit`), `jobs` (`process.job`), `web` (`web.fetch`, `web.search`), `memory` (`memory.personal`, `memory.knowledge`, `project.instruction`, `memory.quarantine`), `planning` (`goal.*`, `plan.*`, `checklist`, `problems`), `skills` (`skill`), and `catalog` (`catalog.explore`).
+- **Persistent & Quarantined Memory (`persistent_memory` + `local-ai-memory`):**
+  - **Shared owner/project SQLite library** stored privately outside your workspace and attached to the desktop UI (`/api/memory`, `/api/library`): `memory.personal` (cross-project preferences), `memory.knowledge` (requires observed-source provenance read in the same chat), and `project.instruction` (`core` / `project` rules + `AGENTS.md` / `PROJECT.md` resolution).
+  - **Quarantined execution memory (`memory.quarantine`):** Backed by `local-ai-memory::MemoryStore` (`Candidate -> Recallable` gates + CAS integrity transitions). Unverified proposals and failed tool retries remain quarantined (`Candidate`) and cannot self-promote into recall.
+- **Durable Goals & Tactical Plans:** Structured per-chat `goal.*` lifecycle (`create`, `status`, `update`, `pause`, `resume`, `finish`, `cancel`) and `plan.*` steps (`set`, `read`, `update`) persisted across turns and restarts.
 - **Automatic Context Compaction (`15%` default reserve):** Triggers at `85%` of context used (model-adjustable `5%–50%` or on-demand via `context.compact`), summarizing older turns without touching your saved UI chat transcript.
 - **Live Work Activity Tracking & Streaming:** Real-time assistant reply streaming, optional **Debug thinking** view, live **Work → Activity** tool badges, and atomic crash-safe chat history persistence (`bridge-chats/`).
 - **Team Setup:** Configure multi-agent rosters and assignments in the desktop UI.
@@ -61,7 +65,7 @@ Model used: https://huggingface.co/Ericpbt909/Muse-Glimmer-v1-Heretic-GGUF
 ## Quick Start
 
 ### Option A — Windows Release Zip (1-Click Launcher)
-1. Download `anvil-agent-v0.1.1-windows-x64.zip` from [GitHub Releases](https://github.com/Quietforge909/anvil-agent/releases) and extract it.
+1. Download `anvil-agent-v0.1.2-windows-x64.zip` from [GitHub Releases](https://github.com/Quietforge909/anvil-agent/releases) and extract it.
 2. *(Optional, for local GPUs)* Run the runtime helper to install `llama-server.exe` for your GPU:
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File .\setup\windows\setup-runtime.ps1
@@ -110,11 +114,10 @@ cargo check --workspace
 
 ---
 
-## Roadmap (`v0.1.2`)
+## Roadmap (`v0.2.0`)
 
-- **MCP Server Integration:** Connect external Model Context Protocol servers via `mcp-servers.json`.
-- **Expanded Navigation & Research Tools:** Structural code navigation (`project.navigate`, `project.explore`), structured research workflows (`research.*`), and headless browser automation (`browser.*`).
-- **Workspace Memory:** Cross-session project memory tools (`memory.*`).
+- **Phase 2 — Project Intelligence, Research, Terminals & MCP:** Structural code navigation (`project.explore`, `project.navigate`, `project.search`, `project.context`), persistent isolated interactive terminals (`terminal.session`), grounded research workflows (`research.select`, `research.notes`), headless browser automation (`browser.*`), and external MCP servers (`mcp-servers.json`).
+- **Phase 3 — Staged Safety, Credentials, Skill Evaluation & Multi-Agent:** Shadow workspace edits (`draft.*`, `workspace.candidate.*`), opaque secret handles (`credential.*`, `credential.handle.*`), quarantined artifacts (`artifact.*`), receipt-verified skill evaluation (`cumulative_skill_evaluation`), and project-scoped agent messaging (`communication.send`).
 - **Linux Packaging:** Native Linux release archives and runtime polish.
 
 ---

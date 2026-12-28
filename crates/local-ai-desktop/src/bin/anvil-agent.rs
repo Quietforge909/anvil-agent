@@ -229,10 +229,22 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let data_dir = resolve_absolute_dir(&opts.data_dir.clone().unwrap_or_else(default_data_dir))?;
     let state_dir = resolve_absolute_dir(&data_dir.join("state"))?;
     let platform_dir = resolve_absolute_dir(&data_dir.join("platform"))?;
+    let memory_dir = resolve_absolute_dir(&platform_dir.join("memory-library"))?;
+    local_ai_host::private_fs::restrict(&memory_dir)?;
+    let _ = local_ai_desktop::persistent_memory::Store::open_with_short_references(
+        &memory_dir,
+        true,
+    )
+    .map_err(|e| format!("Failed to initialize memory library: {e}"))?;
     let assets_dir = find_assets_root(opts.assets_root.clone())?;
 
     let service = bind_service(&state_dir, &opts)?
-        .with_owner_registry(&platform_dir, "anvil-local")?;
+        .with_owner_registry(&platform_dir, "anvil-local")?
+        .with_owner_library(local_ai_desktop::service::NativeOwnerLibraryBinding {
+            root: memory_dir,
+            short_references: true,
+            project_scopes: std::collections::BTreeMap::new(),
+        })?;
     #[cfg(windows)]
     let service = service.with_native_connector_jobs()?;
     let service = service.with_frontend_assets(&assets_dir)?;

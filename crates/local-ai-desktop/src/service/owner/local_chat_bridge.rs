@@ -8,8 +8,9 @@
 use super::OwnerApi;
 use super::gguf_inspect::ThinkingCapability;
 use super::local_bridge_tools::{
-    BRIDGE_SYSTEM_PROMPT, BridgeToolState, MAX_COMPACTION_RESERVE_PCT,
-    MIN_COMPACTION_RESERVE_PCT, ToolEvent, dec7_tool_definitions, execute_tool,
+    BRIDGE_SYSTEM_PROMPT, BridgeToolContext, BridgeToolState, MAX_COMPACTION_RESERVE_PCT,
+    MIN_COMPACTION_RESERVE_PCT, ToolEvent, active_tool_definitions, execute_tool_with_context,
+    load_core_project_instructions, record_quarantined_attempt,
 };
 use super::local_models::ResolvedThinkingPlan;
 use local_ai_core::{
@@ -537,6 +538,9 @@ impl BridgeChatState {
             "activity_sequence": self.next_tool_ordinal.saturating_sub(1),
             "compaction_reserve_pct": self.tool_state.compaction_reserve_pct,
             "has_compaction": self.compaction_summary.is_some(),
+            "loaded_tools": self.tool_state.loaded_tools,
+            "durable_goal": self.tool_state.goal,
+            "tactical_plan": self.tool_state.tactical_plan,
             "attachments_available": false,
             "windows_terminal": false,
             "desktop_use_available": false,
@@ -1231,6 +1235,34 @@ fn run_inference_with_identity_pin(
 }
 
 impl OwnerApi {
+    fn resolve_bridge_project_scope(&self, workspace_root: &Path) -> String {
+        let ws_canon = workspace_root
+            .canonicalize()
+            .unwrap_or_else(|_| workspace_root.to_path_buf());
+        let matched_source = self.registry.lock().ok().and_then(|registry| {
+            let projects = registry.projects(false).ok()?;
+            projects.into_iter().find_map(|p| {
+                let p_canon = p.root.canonicalize().ok()?;
+                (p_canon == ws_canon).then_some(p.source_project_id)
+            })
+        });
+        if let Some(source_id) = matched_source
+            && let Some(scope) = self.memory_scope(Some(source_id))
+        {
+            return scope;
+        }
+        let fallback_canon = self
+            .control_root
+            .join("workspace")
+            .canonicalize()
+            .unwrap_or_else(|_| self.control_root.join("workspace"));
+        if ws_canon == fallback_canon {
+            return self.memory_scope(None).unwrap_or_else(|| "General".to_owned());
+        }
+        let digest = Sha256Digest::hash(ws_canon.to_string_lossy().as_bytes()).to_string();
+        format!("workspace:{}", &digest[..16])
+    }
+
     fn resolve_bridge_workspace(&self, req: &BridgeMessageRequest) -> (PathBuf, String) {
         if let Ok(registry) = self.registry.lock() {
             if let Some(pid) = req
@@ -1300,7 +1332,7 @@ impl OwnerApi {
                 let now_ms = jiff::Timestamp::now().as_millisecond();
                 let (workspace_root, project_name) = self.resolve_bridge_workspace(&req);
                 let cancel = Arc::new(AtomicBool::new(false));
-                let (mut model_messages, session_id, ws_root, mut tool_state, snapshot, user_persisted) = {
+                let (mut model_messages, session_id, ws_root, mut tool_state, snapshot, user_persisted, latest_user_prompt) = {
                     let Ok(mut chats) = self.local_chat_bridge.chats.lock() else {
                         return (503, json!({"error": "Local chat bridge unavailable"}));
                     };
@@ -1332,6 +1364,7 @@ impl OwnerApi {
                         return (422, json!({"error": "Chat reached the maximum message limit for this session"}));
                     }
                     let pos = chat.next_position;
+                    let latest_user_prompt = text.clone();
                     chat.next_position = chat.next_position.saturating_add(1);
                     chat.messages.push(BridgeMessage {
                         id: req.id.clone(),
@@ -1353,6 +1386,7 @@ impl OwnerApi {
                         chat.tool_state.clone(),
                         chat.snapshot(),
                         chat.to_persisted(),
+                        latest_user_prompt,
                     )
                 };
                 self.local_chat_bridge.persist_if_configured(Some(user_persisted));
@@ -1366,7 +1400,27 @@ impl OwnerApi {
                     _ => DEFAULT_MAX_OUTPUT_TOKENS.min(ep.ctx_size.saturating_div(2).max(256)),
                 };
                 let max_reasoning_tokens = raw_max_reasoning.map(|b| b.min(max_output_tokens));
-                let tool_defs = dec7_tool_definitions();
+
+                let memory_library_root = match self.library.lock() {
+                    Ok(guard) if guard.is_none() => Some(self.platform_root.join("memory-library")),
+                    Ok(guard) => {
+                        drop(guard);
+                        self.selected_library().ok().map(|b| b.root)
+                    }
+                    Err(_) => None,
+                };
+                let execution_memory_root = self.platform_root.join("execution-memory");
+                let project_scope = self.resolve_bridge_project_scope(&ws_root);
+                if let Some(ref mem_root) = memory_library_root
+                    && let Some(core_rules) =
+                        load_core_project_instructions(mem_root, &project_scope)
+                    && let Some(sys_msg) = model_messages.first_mut()
+                    && sys_msg.role == ModelRole::System
+                    && let Some(ContentPart::Text(text)) = sys_msg.content.first_mut()
+                {
+                    text.push_str("\n\n");
+                    text.push_str(&core_rules);
+                }
 
                 let bridge = self.local_chat_bridge.clone();
                 let control_root = self.control_root.clone();
@@ -1386,6 +1440,7 @@ impl OwnerApi {
                             if cancel.load(Ordering::Acquire) {
                                 break;
                             }
+                            let tool_defs = active_tool_definitions(&tool_state);
                             let auto_compact = compaction_cooldown == 0
                                 && last_prompt_tokens.is_some()
                                 && should_trigger_compaction(
@@ -1718,15 +1773,35 @@ impl OwnerApi {
                                             chat.active_tool = Some(tc.name.clone());
                                             chat.phase = "tool".to_owned();
                                         }
-                                        let (ok, result_val, summary) = execute_tool(
+                                        let tool_ctx = BridgeToolContext {
+                                            workspace_root: &ws_root,
+                                            memory_library_root: memory_library_root.as_deref(),
+                                            execution_memory_root: &execution_memory_root,
+                                            chat_id: &chat_id,
+                                            project_scope: &project_scope,
+                                            latest_user_prompt: &latest_user_prompt,
+                                        };
+                                        let (ok, result_val, summary) = execute_tool_with_context(
                                             &tc.name,
                                             &tc.arguments,
                                             &ws_root,
                                             &control_root,
                                             &mut tool_state,
                                             &cancel,
+                                            Some(&tool_ctx),
                                         );
                                         let ev_ms = jiff::Timestamp::now().as_millisecond();
+                                        if !ok {
+                                            let err_text = result_val["error"]
+                                                .as_str()
+                                                .unwrap_or(&summary);
+                                            record_quarantined_attempt(
+                                                &mut tool_state,
+                                                &tc.name,
+                                                err_text,
+                                                ev_ms,
+                                            );
+                                        }
                                         let ev_persisted = if let Ok(mut chats) = bridge.chats.lock()
                                             && let Some(chat) = chats.get_mut(&chat_id)
                                         {

@@ -6,6 +6,13 @@
 //! rejects loopback/private/link-local/unspecified IPs against SSRF, `skill`
 //! only exposes `skills/skill-builder/SKILL.md`, and Desktop Use is absent.
 
+#[path = "local_bridge_phase1.rs"]
+mod phase1;
+pub(super) use phase1::{
+    BridgeGoalRecord, BridgeMemoryIds, BridgeTacticalPlan, BridgeToolContext,
+    QuarantinedToolAttempt, load_core_project_instructions, record_quarantined_attempt,
+};
+
 use local_ai_core::ToolDefinition;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -33,9 +40,9 @@ const MAX_SEARCH_LIMIT: usize = 10;
 const WEB_TIMEOUT: Duration = Duration::from_secs(15);
 
 #[cfg(windows)]
-pub(super) const BRIDGE_SYSTEM_PROMPT: &str = "You are Local AI working inside the user's selected workspace folder. Host OS: Windows (process.run executes via cmd.exe /C). Use the available tools carefully when inspecting files, editing code, checking git, running commands, fetching public web pages, tracking checklist items or problems, or reading the skill-builder guide. Always keep changes minimal and verify your work. Desktop Use / screen control is disabled in this edition.";
+pub(super) const BRIDGE_SYSTEM_PROMPT: &str = "You are Local AI working inside the user's selected workspace folder. Host OS: Windows (process.run executes via cmd.exe /C). Core tools are loaded upfront; call catalog.search / catalog.load (or invoke directly to auto-load) for extra families: editing (file.edit, file.facts, project.map, git.commit), jobs (process.job), web (web.fetch, web.search), memory (memory.personal, memory.knowledge, project.instruction, memory.quarantine), planning (goal.*, plan.*, checklist, problems), skills (skill). Read project instructions when starting work in a new area; only save sourced findings with memory.knowledge after reading the source; keep unverified proposals in memory.quarantine. Always keep changes minimal and verify your work. Desktop Use / screen control is disabled in this edition.";
 #[cfg(not(windows))]
-pub(super) const BRIDGE_SYSTEM_PROMPT: &str = "You are Local AI working inside the user's selected workspace folder. Host OS: Linux/Unix (process.run executes via sh -c). Use the available tools carefully when inspecting files, editing code, checking git, running commands, fetching public web pages, tracking checklist items or problems, or reading the skill-builder guide. Always keep changes minimal and verify your work. Desktop Use / screen control is disabled in this edition.";
+pub(super) const BRIDGE_SYSTEM_PROMPT: &str = "You are Local AI working inside the user's selected workspace folder. Host OS: Linux/Unix (process.run executes via sh -c). Core tools are loaded upfront; call catalog.search / catalog.load (or invoke directly to auto-load) for extra families: editing (file.edit, file.facts, project.map, git.commit), jobs (process.job), web (web.fetch, web.search), memory (memory.personal, memory.knowledge, project.instruction, memory.quarantine), planning (goal.*, plan.*, checklist, problems), skills (skill). Read project instructions when starting work in a new area; only save sourced findings with memory.knowledge after reading the source; keep unverified proposals in memory.quarantine. Always keep changes minimal and verify your work. Desktop Use / screen control is disabled in this edition.";
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub(super) struct ChecklistItem {
@@ -124,6 +131,20 @@ pub(super) struct BridgeToolState {
     next_problem_id: u32,
     #[serde(default = "default_compaction_reserve_pct")]
     pub compaction_reserve_pct: u8,
+    #[serde(default)]
+    pub loaded_tools: BTreeSet<String>,
+    #[serde(default)]
+    pub observed_sources: BTreeSet<String>,
+    #[serde(default)]
+    pub goal: Option<BridgeGoalRecord>,
+    #[serde(default)]
+    pub tactical_plan: Option<BridgeTacticalPlan>,
+    #[serde(default)]
+    pub memory_ids: Option<BridgeMemoryIds>,
+    #[serde(default)]
+    pub quarantined_candidate_ids: Vec<String>,
+    #[serde(default)]
+    pub quarantined_attempts: Vec<QuarantinedToolAttempt>,
     #[serde(skip)]
     pub compact_now: bool,
     #[serde(skip)]
@@ -137,6 +158,13 @@ impl Default for BridgeToolState {
             problems: Vec::new(),
             next_problem_id: 0,
             compaction_reserve_pct: DEFAULT_COMPACTION_RESERVE_PCT,
+            loaded_tools: BTreeSet::new(),
+            observed_sources: BTreeSet::new(),
+            goal: None,
+            tactical_plan: None,
+            memory_ids: None,
+            quarantined_candidate_ids: Vec::new(),
+            quarantined_attempts: Vec::new(),
             compact_now: false,
             jobs: Arc::new(Mutex::new(BridgeJobRegistry::default())),
         }
@@ -438,6 +466,31 @@ pub(super) fn dec7_tool_definitions() -> Vec<ToolDefinition> {
             }),
         },
         ToolDefinition {
+            name: "catalog.search".to_owned(),
+            description: "Search the on-demand tool catalog by keyword or family without loading full schemas.".to_owned(),
+            input_schema: json!({
+                "type": "object",
+                "properties": {
+                    "query": { "type": "string", "maxLength": 128 },
+                    "family": { "type": "string", "maxLength": 64 }
+                },
+                "additionalProperties": false
+            }),
+        },
+        ToolDefinition {
+            name: "catalog.load".to_owned(),
+            description: "Load one or more on-demand tool schemas (by name, tools list, or family) into active context for subsequent steps.".to_owned(),
+            input_schema: json!({
+                "type": "object",
+                "properties": {
+                    "name": { "type": "string" },
+                    "tools": { "type": "array", "items": { "type": "string" }, "maxItems": 32 },
+                    "family": { "type": "string" }
+                },
+                "additionalProperties": false
+            }),
+        },
+        ToolDefinition {
             name: "catalog.explore".to_owned(),
             description: "Inspect available tool families or retrieve full JSON input schemas and usage details for any tool.".to_owned(),
             input_schema: json!({
@@ -452,6 +505,53 @@ pub(super) fn dec7_tool_definitions() -> Vec<ToolDefinition> {
             }),
         },
     ]
+}
+
+const CORE_TOOL_NAMES: &[&str] = &[
+    "file.read",
+    "file.list",
+    "file.search",
+    "file.write",
+    "file.patch",
+    "process.run",
+    "git.inspect",
+    "catalog.search",
+    "catalog.load",
+    "context.compact",
+];
+
+fn tool_family(name: &str) -> &'static str {
+    match name {
+        "file.read" | "file.list" | "file.search" | "file.write" | "file.patch" | "process.run"
+        | "git.inspect" | "context.compact" => "core",
+        "catalog.search" | "catalog.load" | "catalog.explore" => "catalog",
+        "file.edit" | "file.facts" | "project.map" | "git.commit" => "editing",
+        "process.job" => "jobs",
+        "web.fetch" | "web.search" => "web",
+        "memory.personal" | "memory.knowledge" | "project.instruction" | "memory.quarantine" => {
+            "memory"
+        }
+        "goal.create" | "goal.status" | "goal.update" | "goal.pause" | "goal.resume"
+        | "goal.finish" | "goal.cancel" | "plan.set" | "plan.read" | "plan.update"
+        | "checklist" | "problems" => "planning",
+        "skill" => "skills",
+        _ => "other",
+    }
+}
+
+pub(super) fn all_tool_definitions() -> Vec<ToolDefinition> {
+    let mut defs = dec7_tool_definitions();
+    defs.extend(phase1::phase1_tool_definitions());
+    defs
+}
+
+pub(super) fn active_tool_definitions(state: &BridgeToolState) -> Vec<ToolDefinition> {
+    all_tool_definitions()
+        .into_iter()
+        .filter(|d| {
+            CORE_TOOL_NAMES.contains(&d.name.as_str()) || state.loaded_tools.contains(&d.name)
+        })
+        .collect()
 }
 
 fn is_sensitive_path(path: &Path) -> bool {
@@ -2034,19 +2134,119 @@ fn tool_context_compact(state: &mut BridgeToolState, args: &Value) -> Result<(Va
     ))
 }
 
+fn tool_catalog_search(state: &BridgeToolState, args: &Value) -> Result<(Value, String), String> {
+    let query = args
+        .get("query")
+        .and_then(Value::as_str)
+        .map(|s| s.trim().to_ascii_lowercase())
+        .filter(|s| !s.is_empty());
+    let family_filter = args
+        .get("family")
+        .and_then(Value::as_str)
+        .map(|s| s.trim().to_ascii_lowercase())
+        .filter(|s| !s.is_empty());
+    let defs = all_tool_definitions();
+    let mut matches = Vec::new();
+    let mut families: BTreeMap<&'static str, usize> = BTreeMap::new();
+    for d in &defs {
+        let fam = tool_family(&d.name);
+        *families.entry(fam).or_insert(0) += 1;
+        if let Some(ref f) = family_filter
+            && fam != f
+            && !d.name.to_ascii_lowercase().starts_with(&format!("{f}."))
+        {
+            continue;
+        }
+        if let Some(ref q) = query {
+            let hay = format!("{} {} {}", d.name, fam, d.description).to_ascii_lowercase();
+            if !hay.contains(q.as_str()) {
+                continue;
+            }
+        }
+        let loaded = CORE_TOOL_NAMES.contains(&d.name.as_str()) || state.loaded_tools.contains(&d.name);
+        matches.push(json!({
+            "name": d.name,
+            "family": fam,
+            "purpose": truncate_utf8(&d.description, 160),
+            "loaded": loaded,
+        }));
+    }
+    let count = matches.len();
+    let total = defs.len();
+    Ok((
+        json!({
+            "total_catalog_tools": total,
+            "families": families,
+            "matches": matches,
+        }),
+        format!("Catalog search: {count}/{total} match(es)"),
+    ))
+}
+
+fn tool_catalog_load(state: &mut BridgeToolState, args: &Value) -> Result<(Value, String), String> {
+    let defs = all_tool_definitions();
+    let mut requested: BTreeSet<String> = BTreeSet::new();
+    if let Some(name) = args.get("name").and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty()) {
+        requested.insert(name.to_owned());
+    }
+    if let Some(arr) = args.get("tools").and_then(Value::as_array) {
+        for item in arr {
+            if let Some(name) = item.as_str().map(str::trim).filter(|s| !s.is_empty()) {
+                requested.insert(name.to_owned());
+            }
+        }
+    }
+    if let Some(fam) = args.get("family").and_then(Value::as_str).map(|s| s.trim().to_ascii_lowercase()).filter(|s| !s.is_empty()) {
+        let prefix = format!("{fam}.");
+        for d in &defs {
+            if tool_family(&d.name) == fam || d.name.to_ascii_lowercase().starts_with(&prefix) {
+                requested.insert(d.name.clone());
+            }
+        }
+    }
+    if requested.is_empty() {
+        return Err("Provide 'name', 'tools', or 'family' to load".to_owned());
+    }
+    let mut loaded = Vec::new();
+    let mut loaded_defs = Vec::new();
+    let mut unknown = Vec::new();
+    for req_name in requested {
+        if let Some(def) = defs.iter().find(|d| d.name == req_name) {
+            if !CORE_TOOL_NAMES.contains(&def.name.as_str()) {
+                state.loaded_tools.insert(def.name.clone());
+            }
+            loaded.push(def.name.clone());
+            loaded_defs.push(json!({
+                "name": def.name,
+                "description": def.description,
+                "input_schema": def.input_schema,
+            }));
+        } else {
+            unknown.push(req_name);
+        }
+    }
+    if loaded.is_empty() {
+        return Err(format!("No matching tools found in catalog: {}", unknown.join(", ")));
+    }
+    let count = loaded.len();
+    Ok((
+        json!({
+            "loaded": loaded,
+            "unknown": unknown,
+            "tools": loaded_defs,
+        }),
+        format!("Loaded {count} tool schema(s)"),
+    ))
+}
+
 fn tool_catalog_explore(args: &Value) -> Result<(Value, String), String> {
     let action = args["action"].as_str().ok_or("Missing 'action'")?;
-    let defs = dec7_tool_definitions();
+    let defs = all_tool_definitions();
     match action {
         "list" => {
             let mut families: BTreeMap<String, Vec<String>> = BTreeMap::new();
             for d in &defs {
-                let fam = d
-                    .name
-                    .split('.')
-                    .next()
-                    .unwrap_or(d.name.as_str())
-                    .to_owned();
+                let fam = tool_family(&d.name).to_owned();
                 families.entry(fam).or_default().push(d.name.clone());
             }
             let total = defs.len();
@@ -2064,7 +2264,9 @@ fn tool_catalog_explore(args: &Value) -> Result<(Value, String), String> {
                     if let Some(t) = tool_filter {
                         d.name == t
                     } else if let Some(f) = family_filter {
-                        d.name == f || d.name.starts_with(&format!("{f}."))
+                        tool_family(&d.name) == f
+                            || d.name == f
+                            || d.name.starts_with(&format!("{f}."))
                     } else {
                         true
                     }
@@ -2098,6 +2300,23 @@ pub(super) fn execute_tool(
     tool_state: &mut BridgeToolState,
     cancel: &AtomicBool,
 ) -> (bool, Value, String) {
+    execute_tool_with_context(name, args, workspace_root, control_root, tool_state, cancel, None)
+}
+
+pub(super) fn execute_tool_with_context(
+    name: &str,
+    args: &Value,
+    workspace_root: &Path,
+    control_root: &Path,
+    tool_state: &mut BridgeToolState,
+    cancel: &AtomicBool,
+    ctx: Option<&BridgeToolContext<'_>>,
+) -> (bool, Value, String) {
+    if !CORE_TOOL_NAMES.contains(&name)
+        && all_tool_definitions().iter().any(|d| d.name == name)
+    {
+        tool_state.loaded_tools.insert(name.to_owned());
+    }
     let res = match name {
         "file.read" => tool_file_read(workspace_root, args),
         "file.list" => tool_file_list(workspace_root, args),
@@ -2117,11 +2336,45 @@ pub(super) fn execute_tool(
         "problems" => tool_problems(tool_state, args),
         "skill" => tool_skill(control_root, args),
         "context.compact" => tool_context_compact(tool_state, args),
+        "catalog.search" => tool_catalog_search(tool_state, args),
+        "catalog.load" => tool_catalog_load(tool_state, args),
         "catalog.explore" => tool_catalog_explore(args),
+        other if phase1::is_phase1_tool(other) => {
+            phase1::execute_phase1_tool(other, args, tool_state, ctx)
+        }
         _ => Err(format!("Unknown or disabled tool: {name}")),
     };
     match res {
-        Ok((val, summary)) => (true, json!({"ok": true, "data": val}), summary),
+        Ok((val, summary)) => {
+            match name {
+                "file.read" | "file.facts" => {
+                    if let Some(raw_path) = args.get("path").and_then(Value::as_str) {
+                        phase1::record_observed_source(tool_state, raw_path);
+                        if let (Ok(ws_canon), Ok(p_canon)) = (
+                            workspace_root.canonicalize(),
+                            resolve_confined_path(workspace_root, raw_path, true),
+                        ) && let Ok(rel) = p_canon.strip_prefix(&ws_canon)
+                        {
+                            phase1::record_observed_source(
+                                tool_state,
+                                &rel.to_string_lossy(),
+                            );
+                        }
+                    }
+                }
+                "web.fetch" => {
+                    if let Some(url) = val
+                        .get("url")
+                        .or_else(|| args.get("url"))
+                        .and_then(Value::as_str)
+                    {
+                        phase1::record_observed_source(tool_state, url);
+                    }
+                }
+                _ => {}
+            }
+            (true, json!({"ok": true, "data": val}), summary)
+        }
         Err(err) => (
             false,
             json!({"ok": false, "error": err}),
