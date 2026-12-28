@@ -5,7 +5,7 @@ use thiserror::Error;
 
 const INVENTORY_JSON: &str = r#"{
   "schema_version": 1,
-  "authority": "anvil-agent public capability inventory",
+  "authority": "cinderstar public capability inventory",
   "retained_base_commit": "0000000000000000000000000000000000000000",
   "required_for_all_main_tests": true,
   "accepted_capabilities_remain_registered": true,

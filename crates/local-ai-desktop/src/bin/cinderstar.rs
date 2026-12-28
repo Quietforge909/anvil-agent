@@ -1,4 +1,4 @@
-//! One-click Anvil Agent v0.1 desktop launcher.
+//! One-click Cinderstar Harness desktop launcher.
 use local_ai_desktop::service::NativeService;
 use std::env;
 use std::ffi::OsString;
@@ -38,7 +38,7 @@ impl Default for CliOptions {
 
 fn main() {
     if let Err(error) = run() {
-        eprintln!("Anvil Agent: {error}");
+        eprintln!("Cinderstar Harness: {error}");
         std::process::exit(1);
     }
 }
@@ -109,25 +109,25 @@ fn default_data_dir() -> PathBuf {
     if let Some(local_app_data) = env::var_os("LOCALAPPDATA")
         && !local_app_data.is_empty()
     {
-        return PathBuf::from(local_app_data).join("AnvilAgent");
+        return PathBuf::from(local_app_data).join("Cinderstar");
     }
     #[cfg(not(windows))]
     {
         if let Some(xdg) = env::var_os("XDG_DATA_HOME")
             && !xdg.is_empty()
         {
-            return PathBuf::from(xdg).join("anvil-agent");
+            return PathBuf::from(xdg).join("cinderstar");
         }
         if let Some(home) = env::var_os("HOME")
             && !home.is_empty()
         {
-            return PathBuf::from(home).join(".local/share/anvil-agent");
+            return PathBuf::from(home).join(".local/share/cinderstar");
         }
     }
     env::current_exe()
         .ok()
-        .and_then(|p| p.parent().map(|d| d.join("anvil-data")))
-        .unwrap_or_else(|| PathBuf::from("anvil-data"))
+        .and_then(|p| p.parent().map(|d| d.join("cinderstar-data")))
+        .unwrap_or_else(|| PathBuf::from("cinderstar-data"))
 }
 
 fn resolve_absolute_dir(path: &Path) -> io::Result<PathBuf> {
@@ -203,8 +203,8 @@ fn open_system_browser(url: &str) {
 
 fn print_help() {
     println!(
-        "Anvil Agent v{version}\n\n\
-         Usage:\n  anvil-agent [OPTIONS]\n\n\
+        "Cinderstar Harness v{version}\n\n\
+         Usage:\n  cinderstar [OPTIONS]\n\n\
          Options:\n  \
          --port <PORT>          Loopback HTTP port (default: {DEFAULT_PORT}, falls back to ephemeral if busy)\n  \
          --listen <ADDR:PORT>   Explicit loopback bind address (e.g. 127.0.0.1:47321)\n  \
@@ -239,7 +239,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let assets_dir = find_assets_root(opts.assets_root.clone())?;
 
     let service = bind_service(&state_dir, &opts)?
-        .with_owner_registry(&platform_dir, "anvil-local")?
+        .with_owner_registry(&platform_dir, "cinderstar-local")?
         .with_owner_library(local_ai_desktop::service::NativeOwnerLibraryBinding {
             root: memory_dir,
             short_references: true,
@@ -250,7 +250,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let service = service.with_frontend_assets(&assets_dir)?;
 
     let url = format!("http://{}/", service.descriptor().address);
-    println!("Anvil Agent v{}", env!("CARGO_PKG_VERSION"));
+    println!("Cinderstar Harness v{}", env!("CARGO_PKG_VERSION"));
     println!("URL:    {url}");
     println!("Data:   {}", data_dir.display());
     println!("Assets: {}", assets_dir.display());

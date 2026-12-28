@@ -827,7 +827,7 @@ fn tool_memory_quarantine(
     let db_path = exec_root.join("memory.sqlite3");
     let mut store = MemoryStore::open(&db_path, now_ms)
         .map_err(|e| format!("Failed to open execution memory store: {e}"))?;
-    let profile_hash = Sha256Digest::hash(b"anvil-agent:bridge-profile:v1");
+    let profile_hash = Sha256Digest::hash(b"cinderstar:bridge-profile:v1");
     let mut profile_bytes = [0u8; 16];
     profile_bytes.copy_from_slice(&profile_hash.as_bytes()[..16]);
     profile_bytes[6] = (profile_bytes[6] & 0x0f) | 0x70;
