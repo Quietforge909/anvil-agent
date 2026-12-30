@@ -1,16 +1,16 @@
-# Cinderstar Harness (`v0.1.2` — Early Alpha)
+# Cinderstar Harness (`v0.1.3` — Early Alpha)
 
 **A local-first AI agent workspace written in Rust** for running open-weight LLMs (Dense & MoE) on your own hardware or remote Linux GPU pods via `llama.cpp`, with workspace-confined coding/research tools, GGUF auto-detection, live streaming, and an encrypted local SSH key vault.
 
-- Repository: [Quietforge909/cinderstar-harness](https://github.com/Quietforge909/cinderstar-harness)
+- Repository: [Quietforge909/Cinderstar-harness](https://github.com/Quietforge909/Cinderstar-harness)
 - License: [Apache-2.0](LICENSE)
 
 > **Early Alpha Notice — Please Read Before Using**
-> - **1 person + AI-assisted build:** Cinderstar Harness `v0.1.2` is an early public release. Expect rough edges, unoptimized paths, and active changes.
+> - **1 person + AI-assisted build:** Cinderstar Harness `v0.1.3` is an early public release. Expect rough edges, unoptimized paths, and active changes.
 > - **Model & tool tuning:** The confined agent loop and tool schemas were primarily developed and tested with **Qwen 3.8 27B / Qwen3 / Muse 1.5** models on `llama.cpp`. Other open-weight GGUF models work via automatic header detection, though tool-calling reliability varies by model.
-> - **Recommended Context (`64K+`):** Core tools now start lean (**10 schemas upfront**, loading up to **35 tools on demand** via `catalog.search` / `catalog.load`), while **64K+ context (`65,536+`)** (`q8_0` or `q4_0` KV cache) still gives automatic compaction and multi-turn `file.*` / `web.fetch` outputs comfortable headroom.
-> - **Security boundary:** The local/pod agent tools enforce strict workspace confinement (blocking path traversal, symlink escapes, DOS device names, vault/key files, and loopback/private SSRF targets), **but this is not a full VM or OS container sandbox**. Review what directories you bind and use appropriate caution when letting a model run shell commands (`process.run`) on sensitive machines.
-> - **Platform status:** Tested primarily on **Windows (AMD ROCm / NVIDIA CUDA)** and **Linux GPU pods (NVIDIA CUDA)**. Native Linux desktop usage is early; **Desktop Use** is disabled in `v0.1.2`, and **MCP** is not wired yet.
+> - **Recommended Context (`64K+`):** Core tools start lean (**10 schemas upfront**, loading up to **42 tools on demand** via `catalog.search` / `catalog.load`), while **64K+ context (`65,536+`)** (`q8_0` or `q4_0` KV cache) still gives automatic compaction and multi-turn outputs comfortable headroom.
+> - **Security boundary:** The local/pod agent tools enforce strict workspace confinement (blocking path traversal, symlink escapes, DOS device names, vault/key files, and loopback/private SSRF targets), **but this is not a full VM or OS container sandbox**. Review what directories you bind and use appropriate caution when letting a model run shell commands (`process.run` / `terminal.session`) on sensitive machines.
+> - **Platform status:** Tested primarily on **Windows (AMD ROCm / NVIDIA CUDA)** and **Linux GPU pods (NVIDIA CUDA)**. Native Linux desktop usage is early; **Desktop Use** is disabled in `v0.1.3`, and **MCP** is not wired yet.
 
 ---
 
@@ -37,7 +37,7 @@ Model used: https://huggingface.co/Ericpbt909/Muse-Glimmer-v1-Heretic-GGUF
 
 ---
 
-## What Works in `v0.1.2`
+## What Works in `v0.1.3`
 
 ### 1. Local Model Manager (`Hardware` tab)
 - Drop `.gguf` models (plus optional `mmproj-*.gguf` vision projectors or draft models) into `./models/` and click **Scan models**.
@@ -50,8 +50,11 @@ Model used: https://huggingface.co/Ericpbt909/Muse-Glimmer-v1-Heretic-GGUF
 - Store SSH private keys in the local encrypted vault (Windows **DPAPI** / Linux **`XChaCha20Poly1305`**). Keys stay on your machine and are blocked from agent file/process tools.
 - Built-in **Probe** + **1-Click Setup** ([setup/linux/setup-pod.sh](setup/linux/setup-pod.sh)) installs verified `ggml-org/llama.cpp` CUDA/CPU binaries (with source-build fallback) and connects over a local SSH tunnel.
 
-### 3. Confined Agent Loop, Lazy Tool Catalog, Memory & Goals
-- **35-tool confined agent loop with lazy loading (up to `64` steps/turn):** Starts with **10 lean core tools** upfront (`file.read`, `file.list`, `file.search`, `file.write`, `file.patch`, `process.run`, `git.inspect`, `catalog.search`, `catalog.load`, `context.compact`) and loads **25 additional tools on demand** (or automatically on direct call) across `editing` (`file.edit`, `file.facts`, `project.map`, `git.commit`), `jobs` (`process.job`), `web` (`web.fetch`, `web.search`), `memory` (`memory.personal`, `memory.knowledge`, `project.instruction`, `memory.quarantine`), `planning` (`goal.*`, `plan.*`, `checklist`, `problems`), `skills` (`skill`), and `catalog` (`catalog.explore`).
+### 3. Confined Agent Loop, Lazy Tool Catalog, Memory, Code Intelligence, Terminals & Browser
+- **42-tool confined agent loop with lazy loading (up to `64` steps/turn):** Starts with **10 lean core tools** upfront (`file.read`, `file.list`, `file.search`, `file.write`, `file.patch`, `process.run`, `git.inspect`, `catalog.search`, `catalog.load`, `context.compact`) and loads **32 additional tools on demand** (or automatically on direct call) across `editing` (`file.edit`, `file.facts`, `project.map`, `git.commit`), `project` (`project.search`, `project.context`, `project.explore`, `project.navigate`, `project.instructions`), `terminal` (`terminal.session`), `jobs` (`process.job`), `web` (`web.fetch`, `web.search`), `browser` (`browser.session`), `memory` (`memory.personal`, `memory.knowledge`, `project.instruction`, `memory.quarantine`), `planning` (`goal.*`, `plan.*`, `checklist`, `problems`), `skills` (`skill`), and `catalog` (`catalog.explore`).
+- **Structural Code Intelligence (`local-ai-project`):** Revision-bound SQLite code index stored outside the workspace (`project.search` hybrid RRF + proximity passages, `project.context` token-budgeted packs, `project.explore` graph novelty frontier, `project.navigate` definitions/callers/references across Rust/Python/C/C++/Verilog/VHDL, and `project.instructions` for hierarchical `AGENTS.md`/`CLAUDE.md` rules).
+- **Persistent Interactive Terminals (`terminal.session`):** Real Windows ConPTY (`local-ai-isolation`) and Unix interactive shells confined to the workspace with incremental output offsets, resize, and clean teardown.
+- **Headless Browser Automation (`browser.session`):** Optional Playwright Chromium automation (`start`, `navigate`, `observe`, `read_text`, `click`, `fill`, `press`, `scroll`, `screenshot`, `list`, `close`) with SSRF protection via `local-ai-research::UrlPolicy` and workspace-confined screenshots. Requires `pip install playwright && playwright install chromium`.
 - **Persistent & Quarantined Memory (`persistent_memory` + `local-ai-memory`):**
   - **Shared owner/project SQLite library** stored privately outside your workspace and attached to the desktop UI (`/api/memory`, `/api/library`): `memory.personal` (cross-project preferences), `memory.knowledge` (requires observed-source provenance read in the same chat), and `project.instruction` (`core` / `project` rules + `AGENTS.md` / `PROJECT.md` resolution).
   - **Quarantined execution memory (`memory.quarantine`):** Backed by `local-ai-memory::MemoryStore` (`Candidate -> Recallable` gates + CAS integrity transitions). Unverified proposals and failed tool retries remain quarantined (`Candidate`) and cannot self-promote into recall.
@@ -65,7 +68,7 @@ Model used: https://huggingface.co/Ericpbt909/Muse-Glimmer-v1-Heretic-GGUF
 ## Quick Start
 
 ### Option A — Windows Release Zip (1-Click Launcher)
-1. Download `cinderstar-v0.1.2-windows-x64.zip` from [GitHub Releases](https://github.com/Quietforge909/cinderstar-harness/releases) and extract it.
+1. Download `cinderstar-v0.1.3-windows-x64.zip` from [GitHub Releases](https://github.com/Quietforge909/Cinderstar-harness/releases) and extract it.
 2. *(Optional, for local GPUs)* Run the runtime helper to install `llama-server.exe` for your GPU:
    ```powershell
    powershell -NoProfile -ExecutionPolicy Bypass -File .\setup\windows\setup-runtime.ps1
@@ -116,8 +119,7 @@ cargo check --workspace
 
 ## Roadmap (`v0.2.0`)
 
-- **Phase 2 — Project Intelligence, Research, Terminals & MCP:** Structural code navigation (`project.explore`, `project.navigate`, `project.search`, `project.context`), persistent isolated interactive terminals (`terminal.session`), grounded research workflows (`research.select`, `research.notes`), headless browser automation (`browser.*`), and external MCP servers (`mcp-servers.json`).
-- **Phase 3 — Staged Safety, Credentials, Skill Evaluation & Multi-Agent:** Shadow workspace edits (`draft.*`, `workspace.candidate.*`), opaque secret handles (`credential.*`, `credential.handle.*`), quarantined artifacts (`artifact.*`), receipt-verified skill evaluation (`cumulative_skill_evaluation`), and project-scoped agent messaging (`communication.send`).
+- **Phase 3 — Staged Safety, Credentials, Research, MCP & Verified Skills:** Shadow workspace edits (`draft.*`, `workspace.candidate.*`), opaque secret handles (`credential.*`, `credential.handle.*`), grounded research (`research.select`, `research.notes`), external MCP servers (`mcp-servers.json`), quarantined artifacts (`artifact.*`), receipt-verified skill evaluation (`cumulative_skill_evaluation`), and project-scoped agent messaging (`communication.send`).
 - **Linux Packaging:** Native Linux release archives and runtime polish.
 
 ---

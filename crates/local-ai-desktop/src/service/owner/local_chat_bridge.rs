@@ -1424,6 +1424,7 @@ impl OwnerApi {
 
                 let bridge = self.local_chat_bridge.clone();
                 let control_root = self.control_root.clone();
+                let platform_root = self.platform_root.clone();
                 let chat_id = req.chat_id.clone();
                 let spawn_res = std::thread::Builder::new()
                     .name("local-chat-turn".to_owned())
@@ -1775,6 +1776,7 @@ impl OwnerApi {
                                         }
                                         let tool_ctx = BridgeToolContext {
                                             workspace_root: &ws_root,
+                                            platform_root: &platform_root,
                                             memory_library_root: memory_library_root.as_deref(),
                                             execution_memory_root: &execution_memory_root,
                                             chat_id: &chat_id,

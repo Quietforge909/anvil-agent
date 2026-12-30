@@ -41,6 +41,7 @@ const DEFAULT_TOKEN_BUDGET: usize = 2_048;
 
 pub(in crate::service::owner) struct BridgeToolContext<'a> {
     pub workspace_root: &'a Path,
+    pub platform_root: &'a Path,
     pub memory_library_root: Option<&'a Path>,
     pub execution_memory_root: &'a Path,
     pub chat_id: &'a str,
@@ -381,7 +382,7 @@ pub(in crate::service::owner) fn record_quarantined_attempt(
     });
 }
 
-fn ensure_private_root_outside_workspace(root: &Path, workspace_root: &Path) -> Result<PathBuf, String> {
+pub(super) fn ensure_private_root_outside_workspace(root: &Path, workspace_root: &Path) -> Result<PathBuf, String> {
     if !root.is_absolute()
         || root
             .components()
@@ -745,7 +746,7 @@ fn load_or_create_owner_id(exec_root: &Path) -> Result<OwnerId, String> {
     Ok(owner)
 }
 
-fn project_id_for_scope(project_scope: &str) -> ProjectId {
+pub(super) fn project_id_for_scope(project_scope: &str) -> ProjectId {
     let project_hash = Sha256Digest::hash(project_scope.as_bytes());
     let mut bytes = [0u8; 16];
     bytes.copy_from_slice(&project_hash.as_bytes()[..16]);
@@ -1484,6 +1485,7 @@ mod tests {
     ) -> BridgeToolContext<'a> {
         BridgeToolContext {
             workspace_root: ws,
+            platform_root: mem.parent().unwrap_or(mem),
             memory_library_root: Some(mem),
             execution_memory_root: exec_mem,
             chat_id: "phase1-test-chat",
@@ -1501,7 +1503,7 @@ mod tests {
         let cancel = AtomicBool::new(false);
 
         let all = all_tool_definitions();
-        assert_eq!(all.len(), 35, "expected 10 core + 25 on-demand tools");
+        assert_eq!(all.len(), 42, "expected 10 core + 32 on-demand tools");
         assert_eq!(CORE_TOOL_NAMES.len(), 10);
 
         let initial = active_tool_definitions(&state);

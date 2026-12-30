@@ -28,17 +28,17 @@ path = "src/teams_main.rs"
 
 [dependencies]
 clap.workspace = true
-local-ai-browser = { version = "=0.1.2", path = "../local-ai-browser" }
-local-ai-controller = { version = "=0.1.2", path = "../local-ai-controller" }
-local-ai-core = { version = "=0.1.2", path = "../local-ai-core" }
-local-ai-desktop = { version = "=0.1.2", path = "../local-ai-desktop" }
-local-ai-memory = { version = "=0.1.2", path = "../local-ai-memory" }
-local-ai-model = { version = "=0.1.2", path = "../local-ai-model" }
-local-ai-project = { version = "=0.1.2", path = "../local-ai-project" }
-local-ai-research = { version = "=0.1.2", path = "../local-ai-research" }
-local-ai-store = { version = "=0.1.2", path = "../local-ai-store" }
-local-ai-tools = { version = "=0.1.2", path = "../local-ai-tools" }
-local-ai-vault = { version = "=0.1.2", path = "../local-ai-vault" }
+local-ai-browser = { version = "=0.1.3", path = "../local-ai-browser" }
+local-ai-controller = { version = "=0.1.3", path = "../local-ai-controller" }
+local-ai-core = { version = "=0.1.3", path = "../local-ai-core" }
+local-ai-desktop = { version = "=0.1.3", path = "../local-ai-desktop" }
+local-ai-memory = { version = "=0.1.3", path = "../local-ai-memory" }
+local-ai-model = { version = "=0.1.3", path = "../local-ai-model" }
+local-ai-project = { version = "=0.1.3", path = "../local-ai-project" }
+local-ai-research = { version = "=0.1.3", path = "../local-ai-research" }
+local-ai-store = { version = "=0.1.3", path = "../local-ai-store" }
+local-ai-tools = { version = "=0.1.3", path = "../local-ai-tools" }
+local-ai-vault = { version = "=0.1.3", path = "../local-ai-vault" }
 rustix.workspace = true
 rusqlite.workspace = true
 schemars.workspace = true
@@ -51,7 +51,7 @@ uuid.workspace = true
 
 [dev-dependencies]
 keyring.workspace = true
-local-ai-isolation = { version = "=0.1.2", path = "../local-ai-isolation" }
+local-ai-isolation = { version = "=0.1.3", path = "../local-ai-isolation" }
 
 [lints]
 workspace = true

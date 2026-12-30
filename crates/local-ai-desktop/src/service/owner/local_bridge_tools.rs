@@ -8,6 +8,8 @@
 
 #[path = "local_bridge_phase1.rs"]
 mod phase1;
+#[path = "local_bridge_phase2.rs"]
+mod phase2;
 pub(super) use phase1::{
     BridgeGoalRecord, BridgeMemoryIds, BridgeTacticalPlan, BridgeToolContext,
     QuarantinedToolAttempt, load_core_project_instructions, record_quarantined_attempt,
@@ -40,9 +42,9 @@ const MAX_SEARCH_LIMIT: usize = 10;
 const WEB_TIMEOUT: Duration = Duration::from_secs(15);
 
 #[cfg(windows)]
-pub(super) const BRIDGE_SYSTEM_PROMPT: &str = "You are Local AI working inside the user's selected workspace folder. Host OS: Windows (process.run executes via cmd.exe /C). Core tools are loaded upfront; call catalog.search / catalog.load (or invoke directly to auto-load) for extra families: editing (file.edit, file.facts, project.map, git.commit), jobs (process.job), web (web.fetch, web.search), memory (memory.personal, memory.knowledge, project.instruction, memory.quarantine), planning (goal.*, plan.*, checklist, problems), skills (skill). Read project instructions when starting work in a new area; only save sourced findings with memory.knowledge after reading the source; keep unverified proposals in memory.quarantine. Always keep changes minimal and verify your work. Desktop Use / screen control is disabled in this edition.";
+pub(super) const BRIDGE_SYSTEM_PROMPT: &str = "You are Local AI working inside the user's selected workspace folder. Host OS: Windows (process.run executes via cmd.exe /C; terminal.session provides persistent ConPTY shells). Core tools are loaded upfront; call catalog.search / catalog.load (or invoke directly to auto-load) for extra families: editing (file.edit, file.facts, project.map, git.commit), project (project.search, project.context, project.explore, project.navigate, project.instructions), terminal (terminal.session), jobs (process.job), web (web.fetch, web.search), browser (browser.session), memory (memory.personal, memory.knowledge, project.instruction, memory.quarantine), planning (goal.*, plan.*, checklist, problems), skills (skill). Read project instructions when starting work in a new area; only save sourced findings with memory.knowledge after reading the source; keep unverified proposals in memory.quarantine. Always keep changes minimal and verify your work. Desktop Use / screen control is disabled in this edition.";
 #[cfg(not(windows))]
-pub(super) const BRIDGE_SYSTEM_PROMPT: &str = "You are Local AI working inside the user's selected workspace folder. Host OS: Linux/Unix (process.run executes via sh -c). Core tools are loaded upfront; call catalog.search / catalog.load (or invoke directly to auto-load) for extra families: editing (file.edit, file.facts, project.map, git.commit), jobs (process.job), web (web.fetch, web.search), memory (memory.personal, memory.knowledge, project.instruction, memory.quarantine), planning (goal.*, plan.*, checklist, problems), skills (skill). Read project instructions when starting work in a new area; only save sourced findings with memory.knowledge after reading the source; keep unverified proposals in memory.quarantine. Always keep changes minimal and verify your work. Desktop Use / screen control is disabled in this edition.";
+pub(super) const BRIDGE_SYSTEM_PROMPT: &str = "You are Local AI working inside the user's selected workspace folder. Host OS: Linux/Unix (process.run executes via sh -c; terminal.session provides persistent interactive shells). Core tools are loaded upfront; call catalog.search / catalog.load (or invoke directly to auto-load) for extra families: editing (file.edit, file.facts, project.map, git.commit), project (project.search, project.context, project.explore, project.navigate, project.instructions), terminal (terminal.session), jobs (process.job), web (web.fetch, web.search), browser (browser.session), memory (memory.personal, memory.knowledge, project.instruction, memory.quarantine), planning (goal.*, plan.*, checklist, problems), skills (skill). Read project instructions when starting work in a new area; only save sourced findings with memory.knowledge after reading the source; keep unverified proposals in memory.quarantine. Always keep changes minimal and verify your work. Desktop Use / screen control is disabled in this edition.";
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub(super) struct ChecklistItem {
@@ -149,6 +151,10 @@ pub(super) struct BridgeToolState {
     pub compact_now: bool,
     #[serde(skip)]
     jobs: Arc<Mutex<BridgeJobRegistry>>,
+    #[serde(skip)]
+    pub(super) terminals: Arc<Mutex<phase2::BridgeTerminalRegistry>>,
+    #[serde(skip)]
+    pub(super) browsers: Arc<Mutex<phase2::BridgeBrowserRegistry>>,
 }
 
 impl Default for BridgeToolState {
@@ -167,6 +173,8 @@ impl Default for BridgeToolState {
             quarantined_attempts: Vec::new(),
             compact_now: false,
             jobs: Arc::new(Mutex::new(BridgeJobRegistry::default())),
+            terminals: Arc::new(Mutex::new(phase2::BridgeTerminalRegistry::default())),
+            browsers: Arc::new(Mutex::new(phase2::BridgeBrowserRegistry::default())),
         }
     }
 }
@@ -526,8 +534,12 @@ fn tool_family(name: &str) -> &'static str {
         | "git.inspect" | "context.compact" => "core",
         "catalog.search" | "catalog.load" | "catalog.explore" => "catalog",
         "file.edit" | "file.facts" | "project.map" | "git.commit" => "editing",
+        "project.search" | "project.context" | "project.explore" | "project.navigate"
+        | "project.instructions" => "project",
+        "terminal.session" => "terminal",
         "process.job" => "jobs",
         "web.fetch" | "web.search" => "web",
+        "browser.session" => "browser",
         "memory.personal" | "memory.knowledge" | "project.instruction" | "memory.quarantine" => {
             "memory"
         }
@@ -542,6 +554,7 @@ fn tool_family(name: &str) -> &'static str {
 pub(super) fn all_tool_definitions() -> Vec<ToolDefinition> {
     let mut defs = dec7_tool_definitions();
     defs.extend(phase1::phase1_tool_definitions());
+    defs.extend(phase2::phase2_tool_definitions());
     defs
 }
 
@@ -2342,6 +2355,9 @@ pub(super) fn execute_tool_with_context(
         other if phase1::is_phase1_tool(other) => {
             phase1::execute_phase1_tool(other, args, tool_state, ctx)
         }
+        other if phase2::is_phase2_tool(other) => {
+            phase2::execute_phase2_tool(other, args, workspace_root, control_root, tool_state, cancel, ctx)
+        }
         _ => Err(format!("Unknown or disabled tool: {name}")),
     };
     match res {
@@ -2362,11 +2378,34 @@ pub(super) fn execute_tool_with_context(
                         }
                     }
                 }
-                "web.fetch" => {
+                "project.context" => {
+                    if let Some(excerpts) = val.get("excerpts").and_then(Value::as_array) {
+                        for item in excerpts {
+                            if let Some(p) = item.get("path").and_then(Value::as_str) {
+                                phase1::record_observed_source(tool_state, p);
+                            }
+                        }
+                    }
+                }
+                "project.explore" => {
+                    if let Some(excerpts) = val
+                        .get("context")
+                        .and_then(|c| c.get("excerpts"))
+                        .and_then(Value::as_array)
+                    {
+                        for item in excerpts {
+                            if let Some(p) = item.get("path").and_then(Value::as_str) {
+                                phase1::record_observed_source(tool_state, p);
+                            }
+                        }
+                    }
+                }
+                "web.fetch" | "browser.session" => {
                     if let Some(url) = val
                         .get("url")
                         .or_else(|| args.get("url"))
                         .and_then(Value::as_str)
+                        && url != "about:blank"
                     {
                         phase1::record_observed_source(tool_state, url);
                     }
